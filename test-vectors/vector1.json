@@ -1,0 +1,16 @@
+{
+  "base_public_key": "032e32f2a5de3adc8156b03c68cfe64647763274b65727461a54b1010d45fad1f1",
+  "detached_signature": "-----BEGIN PGP SIGNATURE-----\n\nwnUEABMIAB0WIQRNE8pwpElvgAsQ9KJsDmyuUsPCWAUCZ2n/wAAKCRBsDmyuUsPC\nWO8JAQD+QjX3Y9JEuwfWgaqnCSfHIRvLI5NK0MWSDlhLT54tjAEAqrpUF6CuS2RW\ntzJ7YF9UuvQ+cUcG85uU70l2vnOgFxM=\n=9guA\n-----END PGP SIGNATURE-----\n",
+  "fingerprint": "4d13ca70a4496f800b10f4a26c0e6cae52c3c258",
+  "image_sha256": "4f9c620909f6e8c5f1c4c4d964cd17fafc4f4e90607c39a659af3c9cedbd5699",
+  "key_id": "6c0e6cae52c3c258",
+  "message": "VKP v1.0 deterministic test vector message",
+  "public_key": "0220f5728a0a877115fa5ecf009026d2d1ecaddbade9a76b892cf83461be604cca",
+  "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+  "suite": "p256-sha256",
+  "synthetic_rgba_tag": 1,
+  "timestamp": 1735000000,
+  "tweak_scalar": "29d9509ff5ee5c40905bedb95a5039341480065032cd5abc09f9b38e11f7f338",
+  "user_id": "VKP Vector 1 <vector1@vkp.cognotik.com>",
+  "version": 1
+}

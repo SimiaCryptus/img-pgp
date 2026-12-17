@@ -1,0 +1,21 @@
+[package]
+name = "vkp-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "C-ABI linkable library for Visual Key Protocol (img-pgp)"
+
+[lib]
+name = "vkp"
+crate-type = ["cdylib", "staticlib"]
+doc = false
+
+[dependencies]
+vkp-core = { path = "../vkp-core" }
+getrandom = "0.2"
+serde_json = "1.0"
+zeroize = "1.8"
+
+[lints.clippy]
+missing_safety_doc = "allow"
+too_many_arguments = "allow"

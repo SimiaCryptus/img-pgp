@@ -1,0 +1,24 @@
+[workspace]
+members = [
+    "crates/vkp-core",
+    "crates/vkp-cli",
+    "crates/vkp-ffi",
+    "crates/vkp-wasm",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Visual Key Protocol (VKP): OpenPGP-compatible cryptographic identities bound to 512x512 PNG images"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+large_enum_variant = "allow"

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#0b0f17"/>
+  <rect x="10" y="10" width="108" height="108" rx="18" fill="none" stroke="url(#g)" stroke-width="4"/>
+  <rect x="26" y="26" width="44" height="44" rx="8" fill="url(#g)" opacity="0.9"/>
+  <circle cx="48" cy="44" r="9" fill="#0b0f17"/>
+  <path d="M34 64 C34 54 62 54 62 64" fill="#0b0f17"/>
+  <circle cx="84" cy="78" r="14" fill="none" stroke="#e6edf7" stroke-width="5"/>
+  <path d="M94 88 L108 102 M101 95 L107 89" stroke="#e6edf7" stroke-width="5" stroke-linecap="round"/>
+  <text x="26" y="100" fill="#93a4be" font-family="monospace" font-size="14" font-weight="700">VKP</text>
+</svg>
+
