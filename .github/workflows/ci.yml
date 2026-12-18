@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-and-wasm:
+    name: Rust, no_std & WASM Parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Clippy lints
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Workspace tests (locked)
+        run: cargo test --workspace --locked
+
+      - name: Verify #![no_std] core build
+        run: cargo check -p vkp-core --no-default-features
+
+      - name: Build vkp.wasm and verify native parity
+        run: |
+          ./web/build-wasm.sh
+          node scripts/test-wasm.mjs
+
+      - name: C-ABI smoke test
+        run: |
+          cargo build --release --locked -p vkp-ffi
+          cc -Wall -Wextra -Werror \
+            -Icrates/vkp-ffi/include \
+            crates/vkp-ffi/tests/c_smoke.c \
+            target/release/libvkp.a -lpthread -ldl -lm \
+            -o /tmp/c_smoke
+          /tmp/c_smoke test-vectors/vector1.png
+
+      - name: Run quality gate summary
+        run: node scripts/check.mjs --skip rust-fmt,rust-clippy,rust-test,rust-nostd

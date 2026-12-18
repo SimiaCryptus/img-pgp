@@ -53,19 +53,29 @@ pub struct DerivedKeyPair {
 /// RFC 9380 Section 5.3.1 `expand_message_xmd` using SHA-256.
 ///
 /// Parameters for SHA-256: `b_in_bytes = 32`, `s_in_bytes = 64`.
-pub fn expand_message_xmd_sha256(msg: &[u8], dst: &[u8], len_in_bytes: usize) -> Result<Vec<u8>, VkpError> {
+pub fn expand_message_xmd_sha256(
+    msg: &[u8],
+    dst: &[u8],
+    len_in_bytes: usize,
+) -> Result<Vec<u8>, VkpError> {
     const B_IN_BYTES: usize = 32;
     const S_IN_BYTES: usize = 64;
 
     if dst.len() > 255 {
-        return Err(VkpError::InvalidArgument("DST length must be <= 255 bytes".into()));
+        return Err(VkpError::InvalidArgument(
+            "DST length must be <= 255 bytes".into(),
+        ));
     }
     if len_in_bytes == 0 || len_in_bytes > u16::MAX as usize {
-        return Err(VkpError::InvalidArgument("invalid expand_message_xmd output length".into()));
+        return Err(VkpError::InvalidArgument(
+            "invalid expand_message_xmd output length".into(),
+        ));
     }
     let ell = len_in_bytes.div_ceil(B_IN_BYTES);
     if ell > 255 {
-        return Err(VkpError::InvalidArgument("expand_message_xmd ell > 255".into()));
+        return Err(VkpError::InvalidArgument(
+            "expand_message_xmd ell > 255".into(),
+        ));
     }
 
     let dst_len_byte = dst.len() as u8;
@@ -120,19 +130,23 @@ fn reduce_48_bytes_mod_n(bytes: &[u8; 48]) -> Scalar {
     let mut lo_bytes = [0u8; 32];
     lo_bytes.copy_from_slice(&bytes[16..48]);
 
-    let hi_scalar = <Scalar as Reduce<U256>>::reduce_bytes(FieldBytes::<p256::NistP256>::from_slice(&hi_padded));
-    let lo_scalar = <Scalar as Reduce<U256>>::reduce_bytes(FieldBytes::<p256::NistP256>::from_slice(&lo_bytes));
+    let hi_scalar = <Scalar as Reduce<U256>>::reduce_bytes(
+        FieldBytes::<p256::NistP256>::from_slice(&hi_padded),
+    );
+    let lo_scalar =
+        <Scalar as Reduce<U256>>::reduce_bytes(FieldBytes::<p256::NistP256>::from_slice(&lo_bytes));
 
     // 2^256 mod n = 2^256 - n (since n < 2^256 < 2n)
     // n = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
     // 2^256 - n = 0x00000000ffffffff00000000000000004319055258e8617b0c46353d039cdaaf
     const TWO_256_MOD_N: [u8; 32] = [
-        0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-        0x43, 0x19, 0x05, 0x52, 0x58, 0xe8, 0x61, 0x7b,
-        0x0c, 0x46, 0x35, 0x3d, 0x03, 0x9c, 0xda, 0xaf,
+        0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x43, 0x19, 0x05, 0x52, 0x58, 0xe8, 0x61, 0x7b, 0x0c, 0x46, 0x35, 0x3d, 0x03, 0x9c,
+        0xda, 0xaf,
     ];
-    let shift = <Scalar as Reduce<U256>>::reduce_bytes(FieldBytes::<p256::NistP256>::from_slice(&TWO_256_MOD_N));
+    let shift = <Scalar as Reduce<U256>>::reduce_bytes(FieldBytes::<p256::NistP256>::from_slice(
+        &TWO_256_MOD_N,
+    ));
 
     hi_scalar * shift + lo_scalar
 }
@@ -146,7 +160,10 @@ pub fn hash_to_scalar(dst: &[u8], msg: &[u8]) -> Result<Scalar, VkpError> {
 }
 
 /// Compute the key-committed tweak scalar `t = HashToScalar(DST_TWEAK_V1, enc(Q) || H_img)`.
-pub fn compute_tweak_scalar(q_compressed: &[u8; 33], image_hash: &[u8; 32]) -> Result<Scalar, VkpError> {
+pub fn compute_tweak_scalar(
+    q_compressed: &[u8; 33],
+    image_hash: &[u8; 32],
+) -> Result<Scalar, VkpError> {
     let mut msg = [0u8; 65];
     msg[0..33].copy_from_slice(q_compressed);
     msg[33..65].copy_from_slice(image_hash);
@@ -166,8 +183,8 @@ pub fn hash_canonical_rgba(rgba: &[u8]) -> Result<[u8; 32], VkpError> {
 
 /// Decode a 33-byte SEC1 compressed (or 65-byte uncompressed) P-256 point, rejecting identity.
 pub fn decode_p256_point(bytes: &[u8]) -> Result<ProjectivePoint, VkpError> {
-    let encoded = EncodedPoint::from_bytes(bytes)
-        .map_err(|e| VkpError::InvalidPoint(e.to_string()))?;
+    let encoded =
+        EncodedPoint::from_bytes(bytes).map_err(|e| VkpError::InvalidPoint(e.to_string()))?;
     let opt: Option<ProjectivePoint> = ProjectivePoint::from_encoded_point(&encoded).into();
     let pt = opt.ok_or_else(|| VkpError::InvalidPoint("point not on P-256 curve".into()))?;
     if bool::from(pt.is_identity()) {
@@ -179,7 +196,9 @@ pub fn decode_p256_point(bytes: &[u8]) -> Result<ProjectivePoint, VkpError> {
 /// Encode a non-identity P-256 point to 33-byte SEC1 compressed format.
 pub fn encode_point_compressed(point: &ProjectivePoint) -> Result<[u8; 33], VkpError> {
     if bool::from(point.is_identity()) {
-        return Err(VkpError::InvalidPoint("cannot encode identity point".into()));
+        return Err(VkpError::InvalidPoint(
+            "cannot encode identity point".into(),
+        ));
     }
     let enc = point.to_affine().to_encoded_point(true);
     let mut out = [0u8; 33];
@@ -190,7 +209,9 @@ pub fn encode_point_compressed(point: &ProjectivePoint) -> Result<[u8; 33], VkpE
 /// Encode a non-identity P-256 point to 65-byte SEC1 uncompressed format (`0x04 || X || Y`).
 pub fn encode_point_uncompressed(point: &ProjectivePoint) -> Result<[u8; 65], VkpError> {
     if bool::from(point.is_identity()) {
-        return Err(VkpError::InvalidPoint("cannot encode identity point".into()));
+        return Err(VkpError::InvalidPoint(
+            "cannot encode identity point".into(),
+        ));
     }
     let enc = point.to_affine().to_encoded_point(false);
     let mut out = [0u8; 65];
@@ -268,9 +289,12 @@ pub fn verify_derivation(
 
 /// Sign a pre-computed 32-byte SHA-256 digest with a P-256 secret scalar (RFC 6979 deterministic).
 /// Returns `(r, s)` as two 32-byte big-endian arrays.
-pub fn ecdsa_sign_prehash(secret_scalar: &[u8; 32], digest: &[u8; 32]) -> Result<([u8; 32], [u8; 32]), VkpError> {
-    let signing_key = SigningKey::from_slice(secret_scalar)
-        .map_err(|e| VkpError::CryptoError(e.to_string()))?;
+pub fn ecdsa_sign_prehash(
+    secret_scalar: &[u8; 32],
+    digest: &[u8; 32],
+) -> Result<([u8; 32], [u8; 32]), VkpError> {
+    let signing_key =
+        SigningKey::from_slice(secret_scalar).map_err(|e| VkpError::CryptoError(e.to_string()))?;
     let sig: Signature = signing_key
         .sign_prehash(digest)
         .map_err(|e| VkpError::CryptoError(e.to_string()))?;
@@ -303,13 +327,17 @@ pub fn ecdsa_verify_prehash(
 
 /// Derive public key SEC1 encodings from a 32-byte secret scalar.
 pub fn public_from_secret(secret_scalar: &[u8; 32]) -> Result<([u8; 33], [u8; 65]), VkpError> {
-    let opt: Option<Scalar> = Scalar::from_repr(*FieldBytes::<p256::NistP256>::from_slice(secret_scalar)).into();
+    let opt: Option<Scalar> =
+        Scalar::from_repr(*FieldBytes::<p256::NistP256>::from_slice(secret_scalar)).into();
     let scalar = opt.ok_or(VkpError::InvalidScalar)?;
     if bool::from(scalar.is_zero()) {
         return Err(VkpError::InvalidScalar);
     }
     let pt = ProjectivePoint::GENERATOR * scalar;
-    Ok((encode_point_compressed(&pt)?, encode_point_uncompressed(&pt)?))
+    Ok((
+        encode_point_compressed(&pt)?,
+        encode_point_uncompressed(&pt)?,
+    ))
 }
 
 #[cfg(test)]

@@ -29,7 +29,11 @@ fn gpg_bidirectional_interoperability() {
 
     let rgba = synthetic_test_rgba(42);
     let png = encode_canonical_png(&rgba).unwrap();
-    let params = KeygenParams::new("GPG Interop <interop@vkp.example>", VkpSeed([0x33u8; 32]), 1_735_000_100);
+    let params = KeygenParams::new(
+        "GPG Interop <interop@vkp.example>",
+        VkpSeed([0x33u8; 32]),
+        1_735_000_100,
+    );
     let id = generate_identity_from_png(&png, params).unwrap();
 
     let pub_path = tmp.join("pub.asc");
@@ -44,7 +48,13 @@ fn gpg_bidirectional_interoperability() {
     let message = b"Hello from VKP <-> GnuPG 2.4 interop!\n";
     fs::write(&msg_path, message).unwrap();
 
-    let detached = sign_detached(id.secret_cert_armored.as_bytes(), None, message, 1_735_000_101).unwrap();
+    let detached = sign_detached(
+        id.secret_cert_armored.as_bytes(),
+        None,
+        message,
+        1_735_000_101,
+    )
+    .unwrap();
     fs::write(&sig_path, &detached).unwrap();
 
     let cleartext = sign_cleartext(
@@ -83,7 +93,10 @@ fn gpg_bidirectional_interoperability() {
         list_str.contains(&expected_fpr),
         "GPG fingerprint mismatch! Expected {expected_fpr} in:\n{list_str}"
     );
-    assert!(list_str.contains("uat:"), "GPG did not recognize User Attribute (photo) in:\n{list_str}");
+    assert!(
+        list_str.contains("uat:"),
+        "GPG did not recognize User Attribute (photo) in:\n{list_str}"
+    );
 
     // 3. Verify VKP-generated detached signature with GnuPG
     let ver_det = Command::new("gpg")
@@ -115,7 +128,15 @@ fn gpg_bidirectional_interoperability() {
     // 5. Import secret key into GnuPG and have GnuPG sign a message, then verify with vkp-core
     let imp_sec = Command::new("gpg")
         .env("GNUPGHOME", &tmp)
-        .args(["--batch", "--yes", "--pinentry-mode", "loopback", "--passphrase", "", "--import"])
+        .args([
+            "--batch",
+            "--yes",
+            "--pinentry-mode",
+            "loopback",
+            "--passphrase",
+            "",
+            "--import",
+        ])
         .arg(&sec_path)
         .output()
         .unwrap();

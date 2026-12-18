@@ -155,7 +155,8 @@ pub unsafe extern "C" fn vkp_wasm_keygen(
     iv_ptr: *const u8,
     timestamp: u32,
 ) -> i32 {
-    if png_ptr.is_null() || png_len == 0 || uid_ptr.is_null() || uid_len == 0 || seed_ptr.is_null() {
+    if png_ptr.is_null() || png_len == 0 || uid_ptr.is_null() || uid_len == 0 || seed_ptr.is_null()
+    {
         return set_error("missing required keygen arguments");
     }
     let png = slice::from_raw_parts(png_ptr, png_len);
@@ -170,10 +171,14 @@ pub unsafe extern "C" fn vkp_wasm_keygen(
     if !pass_ptr.is_null() && pass_len > 0 {
         params.passphrase = Some(slice::from_raw_parts(pass_ptr, pass_len));
         if !salt_ptr.is_null() {
-            params.s2k_salt.copy_from_slice(slice::from_raw_parts(salt_ptr, 8));
+            params
+                .s2k_salt
+                .copy_from_slice(slice::from_raw_parts(salt_ptr, 8));
         }
         if !iv_ptr.is_null() {
-            params.s2k_iv.copy_from_slice(slice::from_raw_parts(iv_ptr, 16));
+            params
+                .s2k_iv
+                .copy_from_slice(slice::from_raw_parts(iv_ptr, 16));
         }
     }
 
@@ -275,7 +280,9 @@ pub unsafe extern "C" fn vkp_wasm_verify_bundle(bundle_ptr: *const u8, bundle_le
         Err(e) => return set_error(e.to_string()),
     };
     let parsed_bundle = VkpBundle::from_bytes(bytes).ok();
-    let png_base64 = parsed_bundle.as_ref().map(|b| STANDARD.encode(&b.png_bytes));
+    let png_base64 = parsed_bundle
+        .as_ref()
+        .map(|b| STANDARD.encode(&b.png_bytes));
     let jpeg_base64 = parsed_bundle
         .as_ref()
         .and_then(|b| b.openpgp_cert.as_deref())
@@ -347,7 +354,8 @@ pub unsafe extern "C" fn vkp_wasm_verify_sig(
     sig_ptr: *const u8,
     sig_len: usize,
 ) -> i32 {
-    if cert_or_bundle_ptr.is_null() || cert_or_bundle_len == 0 || sig_ptr.is_null() || sig_len == 0 {
+    if cert_or_bundle_ptr.is_null() || cert_or_bundle_len == 0 || sig_ptr.is_null() || sig_len == 0
+    {
         return set_error("missing certificate or signature");
     }
     let cert_input = slice::from_raw_parts(cert_or_bundle_ptr, cert_or_bundle_len);

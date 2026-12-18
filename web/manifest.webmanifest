@@ -1,0 +1,41 @@
+{
+  "name": "Visual Key Protocol (img-pgp) Studio",
+  "short_name": "VKP Studio",
+  "description": "Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images locally via WebAssembly.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0d14",
+  "theme_color": "#0a0d14",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/vnd.cognotik.vkp": [".vkp"],
+        "application/pgp-keys": [".asc", ".pgp"],
+        "image/png": [".png"]
+      }
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  }
+}

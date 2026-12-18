@@ -52,7 +52,11 @@ fn build_data_signature_packet(
     let (r, s) = ecdsa_sign_prehash(secret_scalar, &digest)?;
 
     let mut unhashed_subpkts = Vec::with_capacity(12);
-    write_subpacket(&mut unhashed_subpkts, SUBPKT_ISSUER_KEY_ID, &fingerprint[12..20]);
+    write_subpacket(
+        &mut unhashed_subpkts,
+        SUBPKT_ISSUER_KEY_ID,
+        &fingerprint[12..20],
+    );
 
     let mut sig_body = Vec::with_capacity(sig_hashed.len() + unhashed_subpkts.len() + 80);
     sig_body.extend_from_slice(&sig_hashed);
@@ -127,7 +131,10 @@ pub fn verify_detached(
 
 /// Verify an RFC 4880 Cleartext Signed Message against a public certificate.
 /// Returns `(is_valid, extracted_message_text)`.
-pub fn verify_cleartext(pub_cert: &[u8], cleartext_signed: &str) -> Result<(bool, String), VkpError> {
+pub fn verify_cleartext(
+    pub_cert: &[u8],
+    cleartext_signed: &str,
+) -> Result<(bool, String), VkpError> {
     let cert = parse_public_cert(pub_cert)?;
     let begin_hdr = "-----BEGIN PGP SIGNED MESSAGE-----";
     let sig_hdr = "-----BEGIN PGP SIGNATURE-----";
@@ -193,13 +200,18 @@ fn verify_data_sig_body(
     let hashed_len = u16::from_be_bytes([sig_body[4], sig_body[5]]) as usize;
     let hashed_end = 6 + hashed_len;
     if sig_body.len() < hashed_end + 4 {
-        return Err(VkpError::OpenPgpParse("truncated signature hashed subpackets".into()));
+        return Err(VkpError::OpenPgpParse(
+            "truncated signature hashed subpackets".into(),
+        ));
     }
     let sig_hashed = &sig_body[..hashed_end];
-    let unhashed_len = u16::from_be_bytes([sig_body[hashed_end], sig_body[hashed_end + 1]]) as usize;
+    let unhashed_len =
+        u16::from_be_bytes([sig_body[hashed_end], sig_body[hashed_end + 1]]) as usize;
     let hash16_pos = hashed_end + 2 + unhashed_len;
     if sig_body.len() < hash16_pos + 2 {
-        return Err(VkpError::OpenPgpParse("truncated signature unhashed subpackets".into()));
+        return Err(VkpError::OpenPgpParse(
+            "truncated signature unhashed subpackets".into(),
+        ));
     }
     let hash_prefix = &sig_body[hash16_pos..hash16_pos + 2];
     let (r_mpi, rest) = read_mpi(&sig_body[hash16_pos + 2..])?;

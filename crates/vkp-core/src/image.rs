@@ -233,8 +233,11 @@ mod tests {
             enc.set_color(png::ColorType::Rgba);
             enc.set_depth(png::BitDepth::Eight);
             enc.set_compression(png::Compression::Fast);
-            enc.add_text_chunk("Comment".into(), "ancillary metadata must be ignored".into())
-                .unwrap();
+            enc.add_text_chunk(
+                "Comment".into(),
+                "ancillary metadata must be ignored".into(),
+            )
+            .unwrap();
             let mut w = enc.write_header().unwrap();
             w.write_image_data(&rgba).unwrap();
         }

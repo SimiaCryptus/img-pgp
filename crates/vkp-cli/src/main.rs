@@ -173,12 +173,16 @@ fn now_unix() -> u32 {
         .unwrap_or(0)
 }
 
-fn resolve_passphrase(pass: Option<String>, env_var: Option<String>) -> Result<Option<Vec<u8>>, String> {
+fn resolve_passphrase(
+    pass: Option<String>,
+    env_var: Option<String>,
+) -> Result<Option<Vec<u8>>, String> {
     if let Some(p) = pass {
         return Ok(Some(p.into_bytes()));
     }
     if let Some(var) = env_var {
-        let val = std::env::var(&var).map_err(|_| format!("environment variable {var} is not set"))?;
+        let val =
+            std::env::var(&var).map_err(|_| format!("environment variable {var} is not set"))?;
         return Ok(Some(val.into_bytes()));
     }
     Ok(None)
@@ -186,10 +190,14 @@ fn resolve_passphrase(pass: Option<String>, env_var: Option<String>) -> Result<O
 
 fn read_input_bytes(path: Option<PathBuf>) -> Result<Vec<u8>, String> {
     match path {
-        Some(p) if p.as_os_str() != "-" => fs::read(&p).map_err(|e| format!("failed to read {}: {e}", p.display())),
+        Some(p) if p.as_os_str() != "-" => {
+            fs::read(&p).map_err(|e| format!("failed to read {}: {e}", p.display()))
+        }
         _ => {
             let mut buf = Vec::new();
-            io::stdin().read_to_end(&mut buf).map_err(|e| format!("failed to read stdin: {e}"))?;
+            io::stdin()
+                .read_to_end(&mut buf)
+                .map_err(|e| format!("failed to read stdin: {e}"))?;
             Ok(buf)
         }
     }
@@ -213,10 +221,12 @@ fn run(cli: Cli) -> Result<(), String> {
             timestamp,
             json,
         } => {
-            let png_bytes = fs::read(&image).map_err(|e| format!("failed to read {}: {e}", image.display()))?;
+            let png_bytes =
+                fs::read(&image).map_err(|e| format!("failed to read {}: {e}", image.display()))?;
             let mut seed_bytes = [0u8; 32];
             if let Some(sh) = seed_hex {
-                let decoded = hex::decode(sh.trim()).map_err(|e| format!("invalid --seed-hex: {e}"))?;
+                let decoded =
+                    hex::decode(sh.trim()).map_err(|e| format!("invalid --seed-hex: {e}"))?;
                 if decoded.len() != 32 {
                     return Err("--seed-hex must be exactly 64 hex characters (32 bytes)".into());
                 }
@@ -231,14 +241,17 @@ fn run(cli: Cli) -> Result<(), String> {
             let mut params = KeygenParams::new(&user_id, VkpSeed(seed_bytes), created_at);
             if let Some(ref p) = pass_opt {
                 params.passphrase = Some(p.as_slice());
-                getrandom::getrandom(&mut params.s2k_salt).map_err(|e| format!("CSPRNG error: {e}"))?;
-                getrandom::getrandom(&mut params.s2k_iv).map_err(|e| format!("CSPRNG error: {e}"))?;
+                getrandom::getrandom(&mut params.s2k_salt)
+                    .map_err(|e| format!("CSPRNG error: {e}"))?;
+                getrandom::getrandom(&mut params.s2k_iv)
+                    .map_err(|e| format!("CSPRNG error: {e}"))?;
             }
 
             let id = generate_identity_from_png(&png_bytes, params).map_err(|e| e.to_string())?;
 
             if let Some(p) = &out_pub {
-                fs::write(p, &id.public_cert_armored).map_err(|e| format!("failed to write {}: {e}", p.display()))?;
+                fs::write(p, &id.public_cert_armored)
+                    .map_err(|e| format!("failed to write {}: {e}", p.display()))?;
             }
             if let Some(p) = &out_sec {
                 fs::write(p, id.secret_cert_armored.as_bytes())
@@ -294,19 +307,25 @@ fn run(cli: Cli) -> Result<(), String> {
             json,
         } => {
             let report = if let Some(b_path) = bundle {
-                let bytes = fs::read(&b_path).map_err(|e| format!("failed to read {}: {e}", b_path.display()))?;
+                let bytes = fs::read(&b_path)
+                    .map_err(|e| format!("failed to read {}: {e}", b_path.display()))?;
                 verify_bundle(&bytes).map_err(|e| e.to_string())?
             } else if let Some(c_path) = cert {
-                let cert_bytes = fs::read(&c_path).map_err(|e| format!("failed to read {}: {e}", c_path.display()))?;
+                let cert_bytes = fs::read(&c_path)
+                    .map_err(|e| format!("failed to read {}: {e}", c_path.display()))?;
                 let png_opt = match image {
                     Some(i_path) => Some(
-                        fs::read(&i_path).map_err(|e| format!("failed to read {}: {e}", i_path.display()))?,
+                        fs::read(&i_path)
+                            .map_err(|e| format!("failed to read {}: {e}", i_path.display()))?,
                     ),
                     None => None,
                 };
                 verify_certificate(&cert_bytes, png_opt.as_deref()).map_err(|e| e.to_string())?
             } else {
-                return Err("provide either --bundle <file.vkp> or --cert <pub.asc> [--image <file.png>]".into());
+                return Err(
+                    "provide either --bundle <file.vkp> or --cert <pub.asc> [--image <file.png>]"
+                        .into(),
+                );
             };
 
             if json {
@@ -347,7 +366,8 @@ fn run(cli: Cli) -> Result<(), String> {
             extract_cert,
             json,
         } => {
-            let bytes = fs::read(&input).map_err(|e| format!("failed to read {}: {e}", input.display()))?;
+            let bytes =
+                fs::read(&input).map_err(|e| format!("failed to read {}: {e}", input.display()))?;
             if is_vkp_bundle(&bytes) {
                 let bundle = VkpBundle::from_bytes(&bytes).map_err(|e| e.to_string())?;
                 let report = verify_bundle(&bytes).map_err(|e| e.to_string())?;
@@ -372,7 +392,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 if json {
                     println!("{}", serde_json::to_string_pretty(&report).unwrap());
                 } else {
-                    println!("VKP Bundle v{} (suite 0x{:02x})", bundle.version, bundle.suite_id);
+                    println!(
+                        "VKP Bundle v{} (suite 0x{:02x})",
+                        bundle.version, bundle.suite_id
+                    );
                     println!("  Valid:       {} ({:?})", report.valid, report.tier);
                     println!("  PNG Size:    {} bytes", bundle.png_bytes.len());
                     println!("  H_img:       {}", hex::encode(bundle.image_sha256));
@@ -393,16 +416,23 @@ fn run(cli: Cli) -> Result<(), String> {
                         .jpeg_photo
                         .as_ref()
                         .ok_or_else(|| "certificate contains no embedded JPEG photo".to_string())?;
-                    fs::write(&p, jpg).map_err(|e| format!("failed to write {}: {e}", p.display()))?;
+                    fs::write(&p, jpg)
+                        .map_err(|e| format!("failed to write {}: {e}", p.display()))?;
                 }
                 if json {
                     println!("{}", serde_json::to_string_pretty(&report).unwrap());
                 } else {
                     println!("OpenPGP VKP Certificate");
-                    println!("  User ID:     {}", parsed.user_id.as_deref().unwrap_or("<none>"));
+                    println!(
+                        "  User ID:     {}",
+                        parsed.user_id.as_deref().unwrap_or("<none>")
+                    );
                     println!("  Fingerprint: {}", hex::encode_upper(parsed.fingerprint));
                     println!("  Key ID:      {}", hex::encode_upper(parsed.key_id));
-                    println!("  Public Key P:{}", hex::encode(parsed.public_key_compressed));
+                    println!(
+                        "  Public Key P:{}",
+                        hex::encode(parsed.public_key_compressed)
+                    );
                     println!(
                         "  Embedded JPG:{}",
                         parsed
@@ -426,20 +456,25 @@ fn run(cli: Cli) -> Result<(), String> {
             input,
             output,
         } => {
-            let sec_bytes = fs::read(&sec).map_err(|e| format!("failed to read {}: {e}", sec.display()))?;
+            let sec_bytes =
+                fs::read(&sec).map_err(|e| format!("failed to read {}: {e}", sec.display()))?;
             let pass_opt = resolve_passphrase(passphrase, passphrase_env)?;
             let data = read_input_bytes(input)?;
             let ts = timestamp.unwrap_or_else(now_unix);
 
             let signed = if cleartext {
-                let text = String::from_utf8(data).map_err(|_| "cleartext input must be valid UTF-8".to_string())?;
-                sign_cleartext(&sec_bytes, pass_opt.as_deref(), &text, ts).map_err(|e| e.to_string())?
+                let text = String::from_utf8(data)
+                    .map_err(|_| "cleartext input must be valid UTF-8".to_string())?;
+                sign_cleartext(&sec_bytes, pass_opt.as_deref(), &text, ts)
+                    .map_err(|e| e.to_string())?
             } else {
-                sign_detached(&sec_bytes, pass_opt.as_deref(), &data, ts).map_err(|e| e.to_string())?
+                sign_detached(&sec_bytes, pass_opt.as_deref(), &data, ts)
+                    .map_err(|e| e.to_string())?
             };
 
             if let Some(out_path) = output {
-                fs::write(&out_path, signed).map_err(|e| format!("failed to write {}: {e}", out_path.display()))?;
+                fs::write(&out_path, signed)
+                    .map_err(|e| format!("failed to write {}: {e}", out_path.display()))?;
             } else {
                 print!("{signed}");
             }
@@ -453,31 +488,38 @@ fn run(cli: Cli) -> Result<(), String> {
             input,
             json,
         } => {
-            let cert_file_bytes = fs::read(&cert).map_err(|e| format!("failed to read {}: {e}", cert.display()))?;
+            let cert_file_bytes =
+                fs::read(&cert).map_err(|e| format!("failed to read {}: {e}", cert.display()))?;
             let (pub_cert_bytes, id_report) = if is_vkp_bundle(&cert_file_bytes) {
                 let b = VkpBundle::from_bytes(&cert_file_bytes).map_err(|e| e.to_string())?;
                 let rep = verify_bundle(&cert_file_bytes).map_err(|e| e.to_string())?;
-                let c = b
-                    .openpgp_cert
-                    .ok_or_else(|| "bundle does not contain an embedded OpenPGP certificate".to_string())?;
+                let c = b.openpgp_cert.ok_or_else(|| {
+                    "bundle does not contain an embedded OpenPGP certificate".to_string()
+                })?;
                 (c, rep)
             } else {
                 let png_opt = match image {
-                    Some(p) => Some(fs::read(&p).map_err(|e| format!("failed to read {}: {e}", p.display()))?),
+                    Some(p) => Some(
+                        fs::read(&p).map_err(|e| format!("failed to read {}: {e}", p.display()))?,
+                    ),
                     None => None,
                 };
-                let rep = verify_certificate(&cert_file_bytes, png_opt.as_deref()).map_err(|e| e.to_string())?;
+                let rep = verify_certificate(&cert_file_bytes, png_opt.as_deref())
+                    .map_err(|e| e.to_string())?;
                 (cert_file_bytes, rep)
             };
 
-            let sig_bytes = fs::read(&sig).map_err(|e| format!("failed to read {}: {e}", sig.display()))?;
+            let sig_bytes =
+                fs::read(&sig).map_err(|e| format!("failed to read {}: {e}", sig.display()))?;
             let sig_valid = if let Some(msg_path) = input {
-                let msg = fs::read(&msg_path).map_err(|e| format!("failed to read {}: {e}", msg_path.display()))?;
+                let msg = fs::read(&msg_path)
+                    .map_err(|e| format!("failed to read {}: {e}", msg_path.display()))?;
                 verify_detached(&pub_cert_bytes, &msg, &sig_bytes).map_err(|e| e.to_string())?
             } else {
                 let text = String::from_utf8(sig_bytes)
                     .map_err(|_| "cleartext signature must be valid UTF-8 (or pass message file for detached)".to_string())?;
-                let (ok, _) = verify_cleartext(&pub_cert_bytes, &text).map_err(|e| e.to_string())?;
+                let (ok, _) =
+                    verify_cleartext(&pub_cert_bytes, &text).map_err(|e| e.to_string())?;
                 ok
             };
 
@@ -510,15 +552,20 @@ fn run(cli: Cli) -> Result<(), String> {
             image,
             output,
         } => {
-            let cert_bytes = fs::read(&cert).map_err(|e| format!("failed to read {}: {e}", cert.display()))?;
-            let png_bytes = fs::read(&image).map_err(|e| format!("failed to read {}: {e}", image.display()))?;
-            let report = verify_certificate(&cert_bytes, Some(&png_bytes)).map_err(|e| e.to_string())?;
+            let cert_bytes =
+                fs::read(&cert).map_err(|e| format!("failed to read {}: {e}", cert.display()))?;
+            let png_bytes =
+                fs::read(&image).map_err(|e| format!("failed to read {}: {e}", image.display()))?;
+            let report =
+                verify_certificate(&cert_bytes, Some(&png_bytes)).map_err(|e| e.to_string())?;
             if !report.valid {
                 return Err("cannot bundle: certificate and PNG failed Tier 1 verification".into());
             }
             let parsed = parse_public_cert(&cert_bytes).map_err(|e| e.to_string())?;
             let raw_cert = decode_armor_or_binary(&cert_bytes).map_err(|e| e.to_string())?;
-            let q_hex = report.base_public_key_hex.ok_or("missing base public key")?;
+            let q_hex = report
+                .base_public_key_hex
+                .ok_or("missing base public key")?;
             let h_hex = report.image_sha256_hex.ok_or("missing image sha256")?;
             let mut q = [0u8; 33];
             q.copy_from_slice(&hex::decode(q_hex).map_err(|e| e.to_string())?);
@@ -535,7 +582,8 @@ fn run(cli: Cli) -> Result<(), String> {
                 openpgp_cert: Some(raw_cert),
             };
             let out_bytes = bundle.to_bytes().map_err(|e| e.to_string())?;
-            fs::write(&output, out_bytes).map_err(|e| format!("failed to write {}: {e}", output.display()))?;
+            fs::write(&output, out_bytes)
+                .map_err(|e| format!("failed to write {}: {e}", output.display()))?;
             println!("Wrote verified VKP bundle to {}", output.display());
             Ok(())
         }
@@ -545,7 +593,8 @@ fn run(cli: Cli) -> Result<(), String> {
             out_png,
             out_cert,
         } => {
-            let bytes = fs::read(&input).map_err(|e| format!("failed to read {}: {e}", input.display()))?;
+            let bytes =
+                fs::read(&input).map_err(|e| format!("failed to read {}: {e}", input.display()))?;
             let bundle = VkpBundle::from_bytes(&bytes).map_err(|e| e.to_string())?;
             fs::write(&out_png, &bundle.png_bytes)
                 .map_err(|e| format!("failed to write {}: {e}", out_png.display()))?;
@@ -565,7 +614,8 @@ fn run(cli: Cli) -> Result<(), String> {
             output,
             json,
         } => {
-            let png_bytes = fs::read(&input).map_err(|e| format!("failed to read {}: {e}", input.display()))?;
+            let png_bytes =
+                fs::read(&input).map_err(|e| format!("failed to read {}: {e}", input.display()))?;
             let (rgba, hash) = canonicalize_and_hash_png(&png_bytes).map_err(|e| e.to_string())?;
             if let Some(out_path) = output {
                 let clean_png = encode_canonical_png(&rgba).map_err(|e| e.to_string())?;
@@ -595,8 +645,9 @@ fn run(cli: Cli) -> Result<(), String> {
             let params = KeygenParams::new(uid, VkpSeed(seed), ts);
             let id = generate_identity_from_png(&png, params).map_err(|e| e.to_string())?;
             let msg = "VKP v1.0 deterministic test vector message";
-            let detached_sig = sign_detached(id.secret_cert_armored.as_bytes(), None, msg.as_bytes(), ts)
-                .map_err(|e| e.to_string())?;
+            let detached_sig =
+                sign_detached(id.secret_cert_armored.as_bytes(), None, msg.as_bytes(), ts)
+                    .map_err(|e| e.to_string())?;
 
             let bundle = VkpBundle {
                 version: VKP_VERSION,
@@ -627,10 +678,16 @@ fn run(cli: Cli) -> Result<(), String> {
             });
 
             if let Some(dir) = write_dir {
-                fs::create_dir_all(&dir).map_err(|e| format!("failed to create {}: {e}", dir.display()))?;
+                fs::create_dir_all(&dir)
+                    .map_err(|e| format!("failed to create {}: {e}", dir.display()))?;
                 fs::write(dir.join("vector1.png"), &png).map_err(|e| e.to_string())?;
-                fs::write(dir.join("vector1.pub.asc"), &id.public_cert_armored).map_err(|e| e.to_string())?;
-                fs::write(dir.join("vector1.sec.asc"), id.secret_cert_armored.as_bytes()).map_err(|e| e.to_string())?;
+                fs::write(dir.join("vector1.pub.asc"), &id.public_cert_armored)
+                    .map_err(|e| e.to_string())?;
+                fs::write(
+                    dir.join("vector1.sec.asc"),
+                    id.secret_cert_armored.as_bytes(),
+                )
+                .map_err(|e| e.to_string())?;
                 fs::write(dir.join("vector1.vkp"), &bundle_bytes).map_err(|e| e.to_string())?;
                 fs::write(
                     dir.join("vector1.json"),

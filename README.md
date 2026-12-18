@@ -5,7 +5,7 @@
 
 **OpenPGP-compatible asymmetric cryptographic identities bound to immutable 512×512 PNG images** — written in pure Rust with a `#![no_std]` core library, `img-pgp` CLI, C-ABI linkable library (`cdylib` + `staticlib` + `vkp.h`), zero-dependency WebAssembly module, and an offline-capable ES6 + HTML5 Studio UI.
 
-> See [plan.md](plan.md) for the complete protocol specification and wire formats, and [idea.md](idea.md) for the original design notes.
+> **Documentation**: [End-User Guide](COGNOTIK.md) · [Domain Model & Math](docs/model.md) · [File & Wire Formats](docs/format.md) · [CLI Reference](docs/cli.md) · [Embedding Guide](docs/embedding.md) · [Architecture](docs/architecture.md) · [Security](docs/security.md) · [Onboarding](docs/onboarding.md) · [Contributing](CONTRIBUTING.md)
 
 ## Highlights
 

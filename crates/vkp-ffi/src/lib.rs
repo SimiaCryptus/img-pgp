@@ -198,7 +198,11 @@ pub unsafe extern "C" fn vkp_keygen(
             None
         } else {
             let b = CStr::from_ptr(passphrase_opt).to_bytes();
-            if b.is_empty() { None } else { Some(b) }
+            if b.is_empty() {
+                None
+            } else {
+                Some(b)
+            }
         };
 
         let mut seed = [0u8; 32];
@@ -345,7 +349,11 @@ pub unsafe extern "C" fn vkp_sign_detached(
             None
         } else {
             let b = CStr::from_ptr(passphrase_opt).to_bytes();
-            if b.is_empty() { None } else { Some(b) }
+            if b.is_empty() {
+                None
+            } else {
+                Some(b)
+            }
         };
         match sign_detached(sec_bytes, pass, msg_bytes, timestamp) {
             Ok(sig) => {
@@ -370,7 +378,12 @@ pub unsafe extern "C" fn vkp_verify_detached(
     out_valid: *mut c_int,
 ) -> VkpStatus {
     ffi_guard(|| {
-        if cert_ptr.is_null() || cert_len == 0 || sig_ptr.is_null() || sig_len == 0 || out_valid.is_null() {
+        if cert_ptr.is_null()
+            || cert_len == 0
+            || sig_ptr.is_null()
+            || sig_len == 0
+            || out_valid.is_null()
+        {
             set_last_error("null pointer");
             return VkpStatus::ErrInvalidArg;
         }

@@ -110,7 +110,9 @@ pub fn decode_armor(input: &str) -> Result<(String, Vec<u8>), VkpError> {
     }
 
     if !found_end {
-        return Err(VkpError::OpenPgpParse("missing ASCII armor END footer".into()));
+        return Err(VkpError::OpenPgpParse(
+            "missing ASCII armor END footer".into(),
+        ));
     }
 
     let decoded = STANDARD

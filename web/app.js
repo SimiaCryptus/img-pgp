@@ -4,8 +4,21 @@ import {
   loadImageFromBlob,
   renderCropToCanvas,
 } from './image-prep.js';
+import { themes, applyTheme } from './theme-manifest.js';
+import {
+  LOG_LEVELS,
+  buildDiagnosticsReport,
+  createLogger,
+  getLogLevel,
+  installGlobalErrorHandlers,
+  setLogLevel,
+} from './logger.js';
+
+const log = createLogger('studio');
+installGlobalErrorHandlers('global');
 
 const textEncoder = new TextEncoder();
+const THEME_STORAGE_KEY = 'img-pgp-theme';
 
 let wasm = null;
 let keygenPngBytes = null;
@@ -19,6 +32,7 @@ let verifyPngBytes = null;
 
 let signSecBytes = null;
 let vsigCertBytes = null;
+let deferredInstallPrompt = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -55,6 +69,125 @@ function renderKv(container, pairs) {
   }
 }
 
+function setupThemeSwitcher() {
+  const select = $('theme-select');
+  if (!select) return;
+
+  const sysOpt = document.createElement('option');
+  sysOpt.value = 'system';
+  sysOpt.textContent = 'Theme: System';
+  select.append(sysOpt);
+
+  for (const t of themes) {
+    const opt = document.createElement('option');
+    opt.value = t.id;
+    opt.textContent = t.label;
+    select.append(opt);
+  }
+
+  let saved = 'system';
+  try {
+    saved = localStorage.getItem(THEME_STORAGE_KEY) || 'system';
+  } catch {
+    // Ignore storage errors
+  }
+
+  const urlTheme = new URLSearchParams(window.location.search).get('theme');
+  const initial = urlTheme || saved;
+  select.value = initial;
+  applyTheme(initial);
+
+  select.addEventListener('change', () => {
+    const next = select.value;
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
+    log.info('Theme changed', { theme: next });
+  });
+}
+
+function setupPwa() {
+  const isEmbedded = window.self !== window.top;
+  if (isEmbedded) {
+    log.debug('Embedded iframe detected; skipping service worker registration');
+    return;
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register('./sw.js', { scope: './' })
+      .then((reg) => log.debug('Service worker registered', { scope: reg.scope }))
+      .catch((err) => log.warn('Service worker registration failed', { message: err.message }));
+  }
+
+  const installBtn = $('btn-install-pwa');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installBtn?.classList.remove('hidden');
+    log.info('PWA install prompt available');
+  });
+
+  installBtn?.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    log.info('PWA install prompt resolved', { outcome });
+    deferredInstallPrompt = null;
+    installBtn.classList.add('hidden');
+  });
+}
+
+function setupAboutModal() {
+  const dialog = $('about-dialog');
+  const openBtn = $('btn-about');
+  const closeBtn = $('btn-about-close');
+  const levelSelect = $('about-log-level');
+  const copyBtn = $('btn-copy-diag');
+  const diagStatus = $('diag-status');
+  if (!dialog) return;
+
+  for (const lvl of LOG_LEVELS) {
+    const opt = document.createElement('option');
+    opt.value = lvl;
+    opt.textContent = lvl;
+    levelSelect.append(opt);
+  }
+  levelSelect.value = getLogLevel();
+
+  levelSelect.addEventListener('change', () => {
+    setLogLevel(levelSelect.value);
+    log.info('Log level updated', { level: levelSelect.value });
+  });
+
+  openBtn?.addEventListener('click', () => {
+    levelSelect.value = getLogLevel();
+    diagStatus.textContent = '';
+    dialog.showModal();
+  });
+
+  closeBtn?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    const report = buildDiagnosticsReport({
+      wasmLoaded: Boolean(wasm),
+      hasGeneratedIdentity: Boolean(currentIdentity),
+    });
+    try {
+      await navigator.clipboard.writeText(report);
+      diagStatus.textContent = 'Copied!';
+    } catch {
+      diagStatus.textContent = 'Clipboard unavailable';
+    }
+  });
+}
+
 function setupTabs() {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -62,6 +195,7 @@ function setupTabs() {
       document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
       btn.classList.add('active');
       $(`tab-${btn.dataset.tab}`).classList.add('active');
+      log.debug('Switched tab', { tab: btn.dataset.tab });
     });
   });
 }
@@ -115,6 +249,11 @@ async function handleKeygenImageFile(file) {
     updateCropPreview();
   }
   $('btn-keygen').disabled = !wasm;
+  log.info('Loaded source image', {
+    name: file.name,
+    bytes: buf.byteLength,
+    exact512Png: keygenExactPng,
+  });
 }
 
 function updateCropPreview() {
@@ -183,22 +322,40 @@ function renderVerificationResult(res) {
     b.className = `badge ${chk.passed ? 'badge-ok' : 'badge-err'}`;
     b.textContent = chk.passed ? 'PASS' : 'FAIL';
     const txt = document.createElement('div');
-    txt.innerHTML = `<strong>${chk.name}</strong><div class="muted">${chk.detail}</div>`;
+    const strong = document.createElement('strong');
+    strong.textContent = chk.name;
+    const detail = document.createElement('div');
+    detail.className = 'muted';
+    detail.textContent = chk.detail;
+    txt.append(strong, detail);
     li.append(b, txt);
     list.append(li);
   }
 }
 
 async function init() {
+  setupThemeSwitcher();
+  setupAboutModal();
+  setupPwa();
   setupTabs();
+
+  // Close Docs menu on outside click
+  document.addEventListener('click', (e) => {
+    const menu = $('docs-menu');
+    if (menu && menu.open && !menu.contains(e.target)) {
+      menu.open = false;
+    }
+  });
 
   try {
     wasm = await VkpWasm.init('./vkp.wasm');
     const st = $('wasm-status');
-    st.textContent = 'vkp.wasm ready (P-256 / RFC 9380 / OpenPGP v4)';
+    st.textContent = 'vkp.wasm ready';
     st.classList.add('ready');
+    log.info('WASM runtime initialized');
   } catch (err) {
     $('wasm-status').textContent = `WASM load failed: ${err.message}`;
+    log.error('Failed to initialize vkp.wasm', { message: err.message });
     return;
   }
 
@@ -239,6 +396,12 @@ async function init() {
         bundleBytes: bytesFromBase64(out.bundle_base64),
       };
 
+      log.info('Generated VKP identity', {
+        fingerprint: out.fingerprint,
+        keyId: out.key_id,
+        encrypted: passphrase.length > 0,
+      });
+
       $('keygen-msg').textContent = 'Identity generated!';
       $('keygen-result').classList.remove('hidden');
       renderKv($('keygen-kv'), [
@@ -258,6 +421,7 @@ async function init() {
       $('btn-use-current-pub').disabled = false;
     } catch (err) {
       $('keygen-msg').textContent = `Error: ${err.message}`;
+      log.warn('Keygen failed', { message: err.message });
     }
   });
 
@@ -266,7 +430,7 @@ async function init() {
     downloadBytes(
       textEncoder.encode(currentIdentity.public_cert_armored),
       `${currentIdentity.key_id}-pub.asc`,
-      'application/pgp-keys',
+      'application/pgp-keys'
     );
   });
   $('dl-sec').addEventListener('click', () => {
@@ -274,7 +438,7 @@ async function init() {
     downloadBytes(
       textEncoder.encode(currentIdentity.secret_cert_armored),
       `${currentIdentity.key_id}-sec.asc`,
-      'application/pgp-keys',
+      'application/pgp-keys'
     );
   });
   $('dl-png').addEventListener('click', () => {
@@ -312,10 +476,16 @@ async function init() {
         ? wasm.verifyBundle(verifyCertBytes)
         : wasm.verifyCert(verifyCertBytes, verifyPngBytes);
       renderVerificationResult(res);
+      log.info('Verification completed', {
+        valid: res.report.valid,
+        tier: res.report.tier,
+        fingerprint: res.report.fingerprint,
+      });
     } catch (err) {
       $('verify-empty').classList.remove('hidden');
       $('verify-empty').textContent = `Verification error: ${err.message}`;
       $('verify-output').classList.add('hidden');
+      log.warn('Verification failed', { message: err.message });
     }
   }
 
@@ -351,13 +521,11 @@ async function init() {
       });
       $('sign-out').value = sig;
       $('vsig-sig').value = sig;
-      if (!cleartext) {
-        $('vsig-msg').value = $('sign-msg').value;
-      } else {
-        $('vsig-msg').value = '';
-      }
+      $('vsig-msg').value = cleartext ? '' : $('sign-msg').value;
+      log.info('Signed message', { cleartext });
     } catch (err) {
       $('sign-out').value = `Error: ${err.message}`;
+      log.warn('Signing failed', { message: err.message });
     }
   }
   $('btn-sign-clear').addEventListener('click', () => doSign(true));
@@ -403,12 +571,14 @@ async function init() {
         ['Identity Tier', res.identity.tier],
         ['Signer Fingerprint', (res.identity.fingerprint || 'n/a').toUpperCase()],
       ]);
+      log.info('Signature verification completed', { valid: res.valid });
     } catch (err) {
       $('vsig-result').classList.remove('hidden');
       const badge = $('vsig-badge');
       badge.classList.remove('badge-ok');
       badge.classList.add('badge-err');
       badge.textContent = `Error: ${err.message}`;
+      log.warn('Signature verification error', { message: err.message });
     }
   });
 
@@ -418,7 +588,6 @@ async function init() {
     const ts = 1735000000;
     const png1 = wasm.syntheticPng(10);
 
-    // Decode via canvas, flip 1 LSB of pixel (0,0), re-encode canonical PNG
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
@@ -426,7 +595,7 @@ async function init() {
     loadImageFromBlob(blob).then((img) => {
       const rgba = new Uint8Array(renderCropToCanvas(img, canvas).buffer);
       const rgbaFlipped = rgba.slice();
-      rgbaFlipped[0] ^= 0x01; // Flip 1 single bit in the entire 1 MiB image!
+      rgbaFlipped[0] ^= 0x01;
       const png2 = wasm.canonicalizeRgba(rgbaFlipped);
 
       const id1 = wasm.keygen({ pngBytes: png1, userId: 'Avalanche Demo', seedBytes: seed, timestamp: ts });
@@ -452,6 +621,7 @@ async function init() {
         ]);
         out.append(card);
       }
+      log.info('Ran 1-bit pixel flip avalanche demo');
     });
   });
 }

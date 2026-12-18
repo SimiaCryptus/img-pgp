@@ -1,5 +1,5 @@
-use alloc::vec::Vec;
 use aes::Aes256;
+use alloc::vec::Vec;
 use cfb_mode::cipher::{AsyncStreamCipher, KeyIvInit};
 use sha1::{Digest as Sha1Digest, Sha1};
 use sha2::Sha256;
@@ -30,7 +30,11 @@ pub fn decode_s2k_count(c: u8) -> usize {
 }
 
 /// Derive a 32-byte AES-256 key using RFC 4880 Iterated & Salted S2K with SHA-256.
-pub fn derive_s2k_key_sha256(passphrase: &[u8], salt: &[u8; 8], count_byte: u8) -> Zeroizing<[u8; 32]> {
+pub fn derive_s2k_key_sha256(
+    passphrase: &[u8],
+    salt: &[u8; 8],
+    count_byte: u8,
+) -> Zeroizing<[u8; 32]> {
     let target_bytes = decode_s2k_count(count_byte);
     let mut combined = Zeroizing::new(Vec::with_capacity(8 + passphrase.len()));
     combined.extend_from_slice(salt);
@@ -113,7 +117,9 @@ pub fn decrypt_secret_material(
     match usage {
         S2K_USAGE_UNENCRYPTED => {
             if data.len() < 3 {
-                return Err(VkpError::OpenPgpParse("truncated unencrypted secret key".into()));
+                return Err(VkpError::OpenPgpParse(
+                    "truncated unencrypted secret key".into(),
+                ));
             }
             let mpi_bytes = &data[1..data.len() - 2];
             let expected_sum = u16::from_be_bytes([data[data.len() - 2], data[data.len() - 1]]);
@@ -121,14 +127,18 @@ pub fn decrypt_secret_material(
                 .iter()
                 .fold(0u16, |acc, &b| acc.wrapping_add(b as u16));
             if actual_sum != expected_sum {
-                return Err(VkpError::OpenPgpParse("unencrypted secret key checksum mismatch".into()));
+                return Err(VkpError::OpenPgpParse(
+                    "unencrypted secret key checksum mismatch".into(),
+                ));
             }
             Ok(Zeroizing::new(mpi_bytes.to_vec()))
         }
         S2K_USAGE_SHA1 => {
             // 1 (usage) + 1 (sym) + 1 (s2k_type) + 1 (hash) + 8 (salt) + 1 (count) + 16 (iv) + >=20 (sha1)
             if data.len() < 29 + 20 {
-                return Err(VkpError::OpenPgpParse("truncated encrypted secret key".into()));
+                return Err(VkpError::OpenPgpParse(
+                    "truncated encrypted secret key".into(),
+                ));
             }
             let sym_algo = data[1];
             let s2k_type = data[2];
@@ -165,8 +175,6 @@ pub fn decrypt_secret_material(
             plain.truncate(split);
             Ok(plain)
         }
-        _ => Err(VkpError::OpenPgpParse(
-            "unsupported S2K usage byte".into(),
-        )),
+        _ => Err(VkpError::OpenPgpParse("unsupported S2K usage byte".into())),
     }
 }

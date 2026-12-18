@@ -27,13 +27,19 @@ impl fmt::Display for VkpError {
             VkpError::InvalidArgument(msg) => write!(f, "invalid argument: {msg}"),
             VkpError::InvalidPng(msg) => write!(f, "invalid PNG: {msg}"),
             VkpError::InvalidDimensions { width, height } => {
-                write!(f, "invalid image dimensions: expected 512x512, got {width}x{height}")
+                write!(
+                    f,
+                    "invalid image dimensions: expected 512x512, got {width}x{height}"
+                )
             }
             VkpError::InvalidRgbaLength(len) => {
                 write!(f, "invalid RGBA buffer length: expected 1048576, got {len}")
             }
             VkpError::ImageTooLarge(len) => {
-                write!(f, "image exceeds maximum allowed size (16 MiB): {len} bytes")
+                write!(
+                    f,
+                    "image exceeds maximum allowed size (16 MiB): {len} bytes"
+                )
             }
             VkpError::InvalidPoint(msg) => write!(f, "invalid P-256 point: {msg}"),
             VkpError::InvalidScalar => write!(f, "invalid or zero P-256 scalar"),

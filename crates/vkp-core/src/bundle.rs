@@ -35,7 +35,9 @@ impl VkpBundle {
         }
         let cert_slice: &[u8] = self.openpgp_cert.as_deref().unwrap_or(&[]);
         if cert_slice.len() > MAX_CERT_BYTES {
-            return Err(VkpError::InvalidBundle("embedded OpenPGP cert exceeds 4 MiB".into()));
+            return Err(VkpError::InvalidBundle(
+                "embedded OpenPGP cert exceeds 4 MiB".into(),
+            ));
         }
         let flags: u16 = if self.openpgp_cert.is_some() {
             FLAG_HAS_OPENPGP_CERT
@@ -102,7 +104,9 @@ impl VkpBundle {
 
         let png_len = u32::from_be_bytes([data[106], data[107], data[108], data[109]]) as usize;
         if png_len > MAX_PNG_BYTES || 110 + png_len + 4 > payload_end {
-            return Err(VkpError::InvalidBundle("invalid PNG length in bundle".into()));
+            return Err(VkpError::InvalidBundle(
+                "invalid PNG length in bundle".into(),
+            ));
         }
         let png_bytes = data[110..110 + png_len].to_vec();
 

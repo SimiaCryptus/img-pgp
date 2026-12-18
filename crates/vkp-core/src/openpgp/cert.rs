@@ -133,7 +133,7 @@ pub fn build_jpeg_user_attribute_body(jpeg_bytes: &[u8]) -> Vec<u8> {
     let subpkt_len = 1 + 16 + jpeg_bytes.len();
     write_new_length(&mut body, subpkt_len);
     body.push(0x01); // Image Attribute Subpacket Type 1
-    // 16-byte Version 1 Image Header: length=16 (LE), version=1, encoding=1 (JPEG), 12 zero bytes
+                     // 16-byte Version 1 Image Header: length=16 (LE), version=1, encoding=1 (JPEG), 12 zero bytes
     body.extend_from_slice(&[
         0x10, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00,
@@ -196,7 +196,11 @@ fn build_certification_signature(
     write_subpacket(&mut hashed_subpkts, SUBPKT_FEATURES, &[0x01]); // MDC
 
     // VKP Notation Data Subpackets (non-critical)
-    write_notation_subpacket(&mut hashed_subpkts, NOTATION_VKP_VERSION, &format!("{VKP_VERSION}"));
+    write_notation_subpacket(
+        &mut hashed_subpkts,
+        NOTATION_VKP_VERSION,
+        &format!("{VKP_VERSION}"),
+    );
     write_notation_subpacket(&mut hashed_subpkts, NOTATION_VKP_SUITE, SUITE_ID_STR);
     write_notation_subpacket(
         &mut hashed_subpkts,
@@ -224,7 +228,11 @@ fn build_certification_signature(
 
     // Unhashed subpackets: Issuer Key ID (last 8 bytes of v4 fingerprint)
     let mut unhashed_subpkts = Vec::with_capacity(12);
-    write_subpacket(&mut unhashed_subpkts, SUBPKT_ISSUER_KEY_ID, &fingerprint[12..20]);
+    write_subpacket(
+        &mut unhashed_subpkts,
+        SUBPKT_ISSUER_KEY_ID,
+        &fingerprint[12..20],
+    );
 
     let mut sig_body = Vec::with_capacity(sig_hashed.len() + unhashed_subpkts.len() + 80);
     sig_body.extend_from_slice(&sig_hashed);
@@ -366,13 +374,16 @@ pub fn generate_identity_from_png(
     params: KeygenParams<'_>,
 ) -> Result<GeneratedIdentity, VkpError> {
     let (rgba, image_hash) = crate::image::canonicalize_and_hash_png(png_bytes)?;
-    let jpeg_photo = crate::image::encode_deterministic_jpeg(&rgba, crate::image::DEFAULT_JPEG_QUALITY)?;
+    let jpeg_photo =
+        crate::image::encode_deterministic_jpeg(&rgba, crate::image::DEFAULT_JPEG_QUALITY)?;
     generate_identity_from_hash(image_hash, jpeg_photo, params)
 }
 
 /// Parse the public-key header & ECDSA P-256 point from a Tag 6 or Tag 5 packet body.
 /// Returns `(created_at, compressed_point, uncompressed_point, bytes_consumed)`.
-pub fn parse_ecdsa_p256_pubkey_prefix(body: &[u8]) -> Result<(u32, [u8; 33], [u8; 65], usize), VkpError> {
+pub fn parse_ecdsa_p256_pubkey_prefix(
+    body: &[u8],
+) -> Result<(u32, [u8; 33], [u8; 65], usize), VkpError> {
     if body.len() < 7 {
         return Err(VkpError::OpenPgpParse("public key packet too short".into()));
     }
@@ -395,7 +406,9 @@ pub fn parse_ecdsa_p256_pubkey_prefix(body: &[u8]) -> Result<(u32, [u8; 33], [u8
     }
     let oid = &body[7..7 + oid_len];
     if oid != OID_NIST_P256 {
-        return Err(VkpError::OpenPgpParse("unsupported elliptic curve OID (expected NIST P-256)".into()));
+        return Err(VkpError::OpenPgpParse(
+            "unsupported elliptic curve OID (expected NIST P-256)".into(),
+        ));
     }
     let mpi_start = 7 + oid_len;
     let (point_mpi, rest) = read_mpi(&body[mpi_start..])?;
@@ -413,13 +426,17 @@ fn parse_jpeg_user_attribute(body: &[u8]) -> Result<Option<Vec<u8>>, VkpError> {
     while !data.is_empty() {
         let (len, rest) = read_new_length(data)?;
         if len == 0 || rest.len() < len {
-            return Err(VkpError::OpenPgpParse("invalid user attribute subpacket".into()));
+            return Err(VkpError::OpenPgpParse(
+                "invalid user attribute subpacket".into(),
+            ));
         }
         let sub_type = rest[0];
         let sub_body = &rest[1..len];
         if sub_type == 0x01 {
             if sub_body.len() < 16 {
-                return Err(VkpError::OpenPgpParse("truncated image attribute header".into()));
+                return Err(VkpError::OpenPgpParse(
+                    "truncated image attribute header".into(),
+                ));
             }
             let hdr_len = u16::from_le_bytes([sub_body[0], sub_body[1]]) as usize;
             let hdr_ver = sub_body[2];
@@ -455,15 +472,20 @@ fn verify_certification_sig(
     let hashed_len = u16::from_be_bytes([sig_body[4], sig_body[5]]) as usize;
     let hashed_end = 6 + hashed_len;
     if sig_body.len() < hashed_end + 4 {
-        return Err(VkpError::OpenPgpParse("truncated signature hashed subpackets".into()));
+        return Err(VkpError::OpenPgpParse(
+            "truncated signature hashed subpackets".into(),
+        ));
     }
     let sig_hashed = &sig_body[..hashed_end];
     let hashed_subpkts = parse_subpackets(&sig_body[6..hashed_end])?;
 
-    let unhashed_len = u16::from_be_bytes([sig_body[hashed_end], sig_body[hashed_end + 1]]) as usize;
+    let unhashed_len =
+        u16::from_be_bytes([sig_body[hashed_end], sig_body[hashed_end + 1]]) as usize;
     let hash16_pos = hashed_end + 2 + unhashed_len;
     if sig_body.len() < hash16_pos + 2 {
-        return Err(VkpError::OpenPgpParse("truncated signature unhashed subpackets".into()));
+        return Err(VkpError::OpenPgpParse(
+            "truncated signature unhashed subpackets".into(),
+        ));
     }
 
     let hash_prefix = &sig_body[hash16_pos..hash16_pos + 2];
@@ -557,13 +579,8 @@ pub fn parse_public_cert(cert_input: &[u8]) -> Result<ParsedPublicCert, VkpError
             }
             TAG_SIGNATURE => match last_target {
                 LastTarget::Uid(uid_body) => {
-                    let (valid, nots) = verify_certification_sig(
-                        &pubkey_body,
-                        &pub_u,
-                        0xB4,
-                        uid_body,
-                        &pkt.body,
-                    )?;
+                    let (valid, nots) =
+                        verify_certification_sig(&pubkey_body, &pub_u, 0xB4, uid_body, &pkt.body)?;
                     if valid {
                         user_id_sig_valid = true;
                         if nots.base_key_hex.is_some() || nots.image_sha256_hex.is_some() {
@@ -572,13 +589,8 @@ pub fn parse_public_cert(cert_input: &[u8]) -> Result<ParsedPublicCert, VkpError
                     }
                 }
                 LastTarget::Uat(uat_body) => {
-                    let (valid, nots) = verify_certification_sig(
-                        &pubkey_body,
-                        &pub_u,
-                        0xD1,
-                        uat_body,
-                        &pkt.body,
-                    )?;
+                    let (valid, nots) =
+                        verify_certification_sig(&pubkey_body, &pub_u, 0xD1, uat_body, &pkt.body)?;
                     if valid {
                         photo_sig_valid = true;
                         if nots.base_key_hex.is_some() || nots.image_sha256_hex.is_some() {

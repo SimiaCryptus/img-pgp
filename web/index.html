@@ -3,19 +3,58 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0d14" />
+    <meta
+      name="description"
+      content="Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images locally in your browser."
+    />
     <title>Visual Key Protocol (img-pgp) Studio</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./themes.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <header class="app-header">
-      <div class="brand">
-        <div class="brand-mark">VKP</div>
-        <div>
-          <h1>Visual Key Protocol Studio</h1>
-          <p>OpenPGP-compatible P-256 identities cryptographically bound to 512&times;512 PNG images</p>
+      <div class="header-left">
+        <div class="brand">
+          <img class="brand-icon" src="./favicon.svg" alt="Visual Key Protocol emblem" />
+          <div>
+            <h1>Visual Key Protocol Studio</h1>
+            <p>OpenPGP-compatible P-256 identities bound to 512&times;512 PNG images</p>
+          </div>
         </div>
+        <a
+          class="portal-link"
+          href="https://tools.cognotik.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="All Cognotik Tools"
+          >&#x2B21; Cognotik Tools &#8599;</a
+        >
       </div>
-      <div id="wasm-status" class="status-pill">Loading vkp.wasm...</div>
+
+      <div class="header-right">
+        <span id="wasm-status" class="status-pill">Loading vkp.wasm...</span>
+        <select id="theme-select" class="theme-select" aria-label="Color theme"></select>
+        <details class="docs-menu" id="docs-menu">
+          <summary>Docs &#9662;</summary>
+          <div class="docs-dropdown">
+            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/COGNOTIK.md" target="_blank" rel="noopener noreferrer">Getting Started Guide</a>
+            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/model.md" target="_blank" rel="noopener noreferrer">Domain Model &amp; Math</a>
+            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/format.md" target="_blank" rel="noopener noreferrer">File &amp; Wire Formats</a>
+            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/cli.md" target="_blank" rel="noopener noreferrer">CLI Reference</a>
+            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/embedding.md" target="_blank" rel="noopener noreferrer">Embedding &amp; C-ABI</a>
+            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/security.md" target="_blank" rel="noopener noreferrer">Security &amp; Threat Model</a>
+            <a href="https://raw.githubusercontent.com/SimiaCryptus/img-pgp/main/docs/onboarding.md" target="_blank" rel="noopener noreferrer">AI Agent Onboarding (raw .md)</a>
+            <a href="./embed.html" target="_blank" rel="noopener noreferrer">Live Embed Demo &#8599;</a>
+          </div>
+        </details>
+        <button type="button" id="btn-install-pwa" class="btn hidden">Install App</button>
+        <button type="button" id="btn-about" class="btn" aria-label="About Visual Key Protocol">About</button>
+      </div>
     </header>
 
     <nav class="tabs" aria-label="Workspace tabs">
@@ -206,6 +245,49 @@
         </div>
       </section>
     </main>
+
+    <!-- Standardized About Modal (<dialog>) -->
+    <dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+      <div class="about-header">
+        <div class="about-brand">
+          <img src="./favicon.svg" alt="Visual Key Protocol emblem" />
+          <div>
+            <h2 id="about-title">Visual Key Protocol (img-pgp)</h2>
+            <div class="about-meta">v0.1.0 &middot; MIT OR Apache-2.0</div>
+          </div>
+        </div>
+        <button type="button" id="btn-about-close" class="btn" aria-label="Close About dialog">&times;</button>
+      </div>
+
+      <p class="muted">
+        Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512&times;512 PNG images using
+        Taproot-style key-committed tweaks.
+      </p>
+
+      <div class="about-privacy">
+        <strong>Privacy &amp; Local-First:</strong> Runs 100% locally in your browser via WebAssembly
+        (<code>vkp.wasm</code>). No images, passphrases, or secret keys leave your device, and secrets are never
+        persisted to browser storage.
+      </div>
+
+      <div class="about-links">
+        <a class="btn" href="https://tools.cognotik.com" target="_blank" rel="noopener noreferrer">Cognotik Tools &#8599;</a>
+        <a class="btn" href="https://tools.cognotik.com/companion/img-pgp/" target="_blank" rel="noopener noreferrer">Companion Page &#8599;</a>
+        <a class="btn" href="https://github.com/SimiaCryptus/img-pgp" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+        <a class="btn" href="https://github.com/SimiaCryptus/img-pgp/issues" target="_blank" rel="noopener noreferrer">Issues &#8599;</a>
+      </div>
+
+      <div class="about-diag">
+        <label for="about-log-level">
+          Log Level
+          <select id="about-log-level" class="theme-select"></select>
+        </label>
+        <div class="row">
+          <button type="button" id="btn-copy-diag" class="btn">Copy Diagnostics</button>
+          <span id="diag-status" class="muted"></span>
+        </div>
+      </div>
+    </dialog>
 
     <script type="module" src="./app.js"></script>
   </body>

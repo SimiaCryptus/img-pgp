@@ -85,7 +85,9 @@ pub fn parse_packets(mut data: &[u8]) -> Result<Vec<RawPacket>, VkpError> {
             let tag = header & 0x3F;
             let (len, rest) = read_new_length(data)?;
             if rest.len() < len {
-                return Err(VkpError::OpenPgpParse("truncated new-format packet body".into()));
+                return Err(VkpError::OpenPgpParse(
+                    "truncated new-format packet body".into(),
+                ));
             }
             let body = rest[..len].to_vec();
             data = &rest[len..];
@@ -117,7 +119,9 @@ pub fn parse_packets(mut data: &[u8]) -> Result<Vec<RawPacket>, VkpError> {
                 _ => (data.len(), data),
             };
             if rest.len() < len {
-                return Err(VkpError::OpenPgpParse("truncated old-format packet body".into()));
+                return Err(VkpError::OpenPgpParse(
+                    "truncated old-format packet body".into(),
+                ));
             }
             let body = rest[..len].to_vec();
             data = &rest[len..];
@@ -139,13 +143,17 @@ pub fn read_new_length(data: &[u8]) -> Result<(usize, &[u8]), VkpError> {
         Ok((first as usize, &data[1..]))
     } else if first <= 223 {
         if data.len() < 2 {
-            return Err(VkpError::OpenPgpParse("truncated 2-octet new length".into()));
+            return Err(VkpError::OpenPgpParse(
+                "truncated 2-octet new length".into(),
+            ));
         }
         let len = (((first as usize) - 192) << 8) + (data[1] as usize) + 192;
         Ok((len, &data[2..]))
     } else if first == 255 {
         if data.len() < 5 {
-            return Err(VkpError::OpenPgpParse("truncated 5-octet new length".into()));
+            return Err(VkpError::OpenPgpParse(
+                "truncated 5-octet new length".into(),
+            ));
         }
         let len = u32::from_be_bytes([data[1], data[2], data[3], data[4]]) as usize;
         Ok((len, &data[5..]))
@@ -221,7 +229,9 @@ pub fn parse_subpackets(mut data: &[u8]) -> Result<Vec<RawSubpacket<'_>>, VkpErr
     while !data.is_empty() {
         let (len, rest) = read_new_length(data)?;
         if len == 0 || rest.len() < len {
-            return Err(VkpError::OpenPgpParse("invalid signature subpacket length".into()));
+            return Err(VkpError::OpenPgpParse(
+                "invalid signature subpacket length".into(),
+            ));
         }
         let type_byte = rest[0];
         let critical = (type_byte & 0x80) != 0;

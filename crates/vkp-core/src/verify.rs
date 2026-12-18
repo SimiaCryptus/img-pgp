@@ -5,9 +5,9 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "image-codecs")]
 use crate::bundle::VkpBundle;
-use crate::crypto::{verify_derivation, SUITE_ID_STR};
 #[cfg(feature = "image-codecs")]
 use crate::crypto::VKP_VERSION;
+use crate::crypto::{verify_derivation, SUITE_ID_STR};
 use crate::error::VkpError;
 use crate::openpgp::cert::{parse_public_cert, VkpNotations};
 
@@ -52,7 +52,8 @@ pub struct VerificationReport {
 }
 
 fn parse_hex_33(s: &str) -> Result<[u8; 33], VkpError> {
-    let bytes = hex::decode(s).map_err(|_| VkpError::OpenPgpVerify("invalid base_key hex".into()))?;
+    let bytes =
+        hex::decode(s).map_err(|_| VkpError::OpenPgpVerify("invalid base_key hex".into()))?;
     if bytes.len() != 33 {
         return Err(VkpError::OpenPgpVerify("base_key must be 33 bytes".into()));
     }
@@ -65,7 +66,9 @@ fn parse_hex_32(s: &str) -> Result<[u8; 32], VkpError> {
     let bytes =
         hex::decode(s).map_err(|_| VkpError::OpenPgpVerify("invalid image_sha256 hex".into()))?;
     if bytes.len() != 32 {
-        return Err(VkpError::OpenPgpVerify("image_sha256 must be 32 bytes".into()));
+        return Err(VkpError::OpenPgpVerify(
+            "image_sha256 must be 32 bytes".into(),
+        ));
     }
     let mut out = [0u8; 32];
     out.copy_from_slice(&bytes);
@@ -249,16 +252,22 @@ pub fn verify_bundle(bundle_bytes: &[u8]) -> Result<VerificationReport, VkpError
         name: "canonical_png_hash".into(),
         passed: png_matches,
         detail: if png_matches {
-            format!("512x512 PNG canonical RGBA SHA-256 matches ({})", hex::encode(actual_h))
+            format!(
+                "512x512 PNG canonical RGBA SHA-256 matches ({})",
+                hex::encode(actual_h)
+            )
         } else {
             "Bundle PNG hash does not match header image_sha256".into()
         },
     });
 
     // 2. Derivation equation P == Q + t*G
-    let deriv_ok =
-        verify_derivation(&bundle.base_public_key, &bundle.public_key, &bundle.image_sha256)
-            .unwrap_or(false);
+    let deriv_ok = verify_derivation(
+        &bundle.base_public_key,
+        &bundle.public_key,
+        &bundle.image_sha256,
+    )
+    .unwrap_or(false);
     checks.push(CheckResult {
         name: "vkp_derivation_equation".into(),
         passed: deriv_ok,

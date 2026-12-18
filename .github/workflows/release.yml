@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v0.1.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+            native: true
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
+            native: true
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+            native: true
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            archive: tar.gz
+            native: false
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+            native: true
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Build release binary
+        run: cargo build --release --locked --target ${{ matrix.target }} -p vkp-cli --bin img-pgp
+      - name: Smoke-test release binary
+        if: matrix.native
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXT=""
+          if [[ "${{ matrix.os }}" == windows-* ]]; then EXT=".exe"; fi
+          BIN="target/${{ matrix.target }}/release/img-pgp${EXT}"
+          "$BIN" --help > /dev/null
+          "$BIN" --version
+          "$BIN" verify --bundle test-vectors/vector1.vkp --json > /dev/null
+      - name: Package binary & docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag || github.ref_name }}"
+          STAGE="img-pgp-${TAG}-${{ matrix.target }}"
+          mkdir -p "$STAGE"
+          EXT=""
+          if [[ "${{ matrix.os }}" == windows-* ]]; then EXT=".exe"; fi
+          cp "target/${{ matrix.target }}/release/img-pgp${EXT}" "$STAGE/"
+          cp README.md LICENSE "$STAGE/"
+          cp docs/onboarding.md "$STAGE/"
+          if [[ "${{ matrix.archive }}" == "zip" ]]; then
+            7z a "${STAGE}.zip" "$STAGE"
+          else
+            tar -czf "${STAGE}.tar.gz" "$STAGE"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: img-pgp-*.${{ matrix.archive }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Include installer script, onboarding doc, and generate SHA256SUMS
+        run: |
+          set -euo pipefail
+          cp install.sh dist/install.sh
+          cp docs/onboarding.md dist/onboarding.md
+          cd dist && sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: dist/*

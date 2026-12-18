@@ -22,3 +22,4 @@ opt-level = 3
 too_many_arguments = "allow"
 type_complexity = "allow"
 large_enum_variant = "allow"
+chunks_exact_to_as_chunks = "allow"

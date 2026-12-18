@@ -7,7 +7,11 @@ fn full_identity_lifecycle_unencrypted_and_encrypted() {
     let png = encode_canonical_png(&rgba).unwrap();
 
     // 1. Unencrypted identity
-    let params = KeygenParams::new("Alice VKP <alice@example.com>", VkpSeed([0x11u8; 32]), 1_735_000_000);
+    let params = KeygenParams::new(
+        "Alice VKP <alice@example.com>",
+        VkpSeed([0x11u8; 32]),
+        1_735_000_000,
+    );
     let id = generate_identity_from_png(&png, params).unwrap();
 
     // Tier 1 verification (cert + PNG)
@@ -48,22 +52,42 @@ fn full_identity_lifecycle_unencrypted_and_encrypted() {
     let rb = verify_bundle(&bundle_bytes).unwrap();
     assert!(rb.valid);
     assert_eq!(rb.tier, VerificationTier::Tier1FullPng);
-    assert_eq!(rb.fingerprint.as_deref(), Some(hex::encode(id.fingerprint).as_str()));
+    assert_eq!(
+        rb.fingerprint.as_deref(),
+        Some(hex::encode(id.fingerprint).as_str())
+    );
 
     // Detached & Cleartext signing and verification
     let msg = b"Visual Key Protocol test payload\nline 2";
-    let detached = sign_detached(id.secret_cert_armored.as_bytes(), None, msg, 1_735_000_010).unwrap();
+    let detached =
+        sign_detached(id.secret_cert_armored.as_bytes(), None, msg, 1_735_000_010).unwrap();
     assert!(verify_detached(id.public_cert_armored.as_bytes(), msg, detached.as_bytes()).unwrap());
-    assert!(!verify_detached(id.public_cert_armored.as_bytes(), b"tampered", detached.as_bytes()).unwrap());
+    assert!(!verify_detached(
+        id.public_cert_armored.as_bytes(),
+        b"tampered",
+        detached.as_bytes()
+    )
+    .unwrap());
 
     let clear_text = "Hello VKP!\n- dash line should be escaped\nEnd.";
-    let signed_clear = sign_cleartext(id.secret_cert_armored.as_bytes(), None, clear_text, 1_735_000_011).unwrap();
-    let (ok, extracted) = verify_cleartext(id.public_cert_armored.as_bytes(), &signed_clear).unwrap();
+    let signed_clear = sign_cleartext(
+        id.secret_cert_armored.as_bytes(),
+        None,
+        clear_text,
+        1_735_000_011,
+    )
+    .unwrap();
+    let (ok, extracted) =
+        verify_cleartext(id.public_cert_armored.as_bytes(), &signed_clear).unwrap();
     assert!(ok);
     assert_eq!(extracted, clear_text);
 
     // 2. Passphrase-encrypted identity (S2K usage 0xFE, AES-256-CFB + SHA-256)
-    let mut enc_params = KeygenParams::new("Bob VKP <bob@example.com>", VkpSeed([0x22u8; 32]), 1_735_000_020);
+    let mut enc_params = KeygenParams::new(
+        "Bob VKP <bob@example.com>",
+        VkpSeed([0x22u8; 32]),
+        1_735_000_020,
+    );
     enc_params.passphrase = Some(b"correct-horse-battery-staple");
     enc_params.s2k_salt = [1, 2, 3, 4, 5, 6, 7, 8];
     enc_params.s2k_iv = [9; 16];
@@ -86,7 +110,12 @@ fn full_identity_lifecycle_unencrypted_and_encrypted() {
         1_735_000_025,
     )
     .unwrap();
-    assert!(verify_detached(enc_id.public_cert_armored.as_bytes(), msg, sig_enc.as_bytes()).unwrap());
+    assert!(verify_detached(
+        enc_id.public_cert_armored.as_bytes(),
+        msg,
+        sig_enc.as_bytes()
+    )
+    .unwrap());
 }
 
 proptest! {

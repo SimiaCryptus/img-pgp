@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visual Key Protocol (img-pgp) — Embed</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./themes.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      body {
+        padding: 0.75rem;
+      }
+      .embed-shell {
+        max-width: 780px;
+        margin: 0 auto;
+        display: grid;
+        gap: 0.85rem;
+      }
+      .embed-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .embed-title {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+      .embed-title img {
+        width: 22px;
+        height: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="embed-shell">
+      <div class="embed-bar">
+        <div class="embed-title">
+          <img src="./favicon.svg" alt="VKP emblem" />
+          <span>Visual Key Protocol — Embedded Widget</span>
+        </div>
+        <div class="row">
+          <button type="button" id="embed-mode-verify" class="btn btn-primary">Verify</button>
+          <button type="button" id="embed-mode-avalanche" class="btn">1-Bit Avalanche</button>
+          <span id="embed-status" class="status-pill">Loading WASM...</span>
+        </div>
+      </div>
+
+      <section id="embed-verify" class="card">
+        <h2>Verify `.vkp` Bundle or OpenPGP `.asc`</h2>
+        <label id="embed-drop" class="drop-zone">
+          <input id="embed-file" type="file" accept=".vkp,.asc,.pgp,.gpg" />
+          <strong>Drop a `.vkp` bundle or OpenPGP `.asc` certificate</strong>
+          <p class="muted">Or click "Generate &amp; Verify Sample" to test locally via WebAssembly.</p>
+        </label>
+        <div class="row" style="margin-top: 0.75rem">
+          <button type="button" id="embed-sample" class="btn btn-primary" disabled>
+            Generate &amp; Verify Sample
+          </button>
+          <a href="./index.html" target="_blank" rel="noopener noreferrer" class="btn">
+            Open Full Studio &#8599;
+          </a>
+        </div>
+        <div id="embed-verify-out" class="hidden" style="margin-top: 0.85rem">
+          <div class="row" style="margin-bottom: 0.5rem">
+            <span id="embed-badge" class="badge"></span>
+            <strong id="embed-uid"></strong>
+          </div>
+          <div class="kv-list" id="embed-kv"></div>
+        </div>
+      </section>
+
+      <section id="embed-avalanche" class="card hidden">
+        <h2>1-Bit Pixel Flip Avalanche</h2>
+        <p class="muted">
+          Same 32-byte seed, same 512&times;512 image, with 1 least-significant bit flipped in pixel (0, 0).
+        </p>
+        <button type="button" id="embed-run-avalanche" class="btn btn-primary" disabled>
+          Run Avalanche Comparison
+        </button>
+        <div id="embed-avalanche-out" class="avalanche-grid hidden"></div>
+      </section>
+    </main>
+
+    <script type="module">
+      import { createVkpClient } from './vkp-lib.mjs';
+      import { applyTheme } from './theme-manifest.js';
+
+      const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(window.location.search);
+      const initialTheme = params.get('theme');
+      if (initialTheme) applyTheme(initialTheme);
+
+      window.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (msg && msg.type === 'vkp:set-theme' && typeof msg.theme === 'string') {
+          applyTheme(msg.theme);
+        }
+      });
+
+      function setMode(mode) {
+        const isAv = mode === 'avalanche';
+        $('embed-verify').classList.toggle('hidden', isAv);
+        $('embed-avalanche').classList.toggle('hidden', !isAv);
+        $('embed-mode-verify').classList.toggle('btn-primary', !isAv);
+        $('embed-mode-avalanche').classList.toggle('btn-primary', isAv);
+      }
+
+      if (params.get('mode') === 'avalanche') setMode('avalanche');
+      $('embed-mode-verify').addEventListener('click', () => setMode('verify'));
+      $('embed-mode-avalanche').addEventListener('click', () => setMode('avalanche'));
+
+      function renderKv(container, pairs) {
+        container.innerHTML = '';
+        for (const [k, v] of pairs) {
+          const div = document.createElement('div');
+          div.className = 'kv-item';
+          const keyEl = document.createElement('div');
+          keyEl.className = 'kv-key';
+          keyEl.textContent = k;
+          const valEl = document.createElement('div');
+          valEl.className = 'kv-val';
+          valEl.textContent = v;
+          div.append(keyEl, valEl);
+          container.append(div);
+        }
+      }
+
+      let vkp = null;
+
+      function showVerifyResult(res) {
+        const { report } = res;
+        $('embed-verify-out').classList.remove('hidden');
+        const badge = $('embed-badge');
+        badge.classList.remove('badge-ok', 'badge-warn', 'badge-err');
+        if (report.valid && report.tier === 'tier1_full_png') {
+          badge.textContent = 'VALID — TIER 1 (FULL PNG)';
+          badge.classList.add('badge-ok');
+        } else if (report.valid) {
+          badge.textContent = 'VALID — TIER 2 (CERT ONLY)';
+          badge.classList.add('badge-warn');
+        } else {
+          badge.textContent = 'INVALID';
+          badge.classList.add('badge-err');
+        }
+        $('embed-uid').textContent = report.user_id || '(No User ID)';
+        renderKv($('embed-kv'), [
+          ['Fingerprint', (report.fingerprint || 'n/a').toUpperCase()],
+          ['H_img', report.image_sha256_hex || 'n/a'],
+          ['Derived Public Key P', report.public_key_hex || 'n/a'],
+        ]);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage(
+            {
+              type: 'vkp:verified',
+              valid: Boolean(report.valid),
+              tier: report.tier,
+              fingerprint: report.fingerprint || null,
+            },
+            '*'
+          );
+        }
+      }
+
+      async function verifyBytes(bytes) {
+        const isBundle =
+          bytes.length >= 4 &&
+          bytes[0] === 0x56 &&
+          bytes[1] === 0x4b &&
+          bytes[2] === 0x50 &&
+          bytes[3] === 0x00;
+        const res = isBundle ? vkp.verifyBundle(bytes) : vkp.verifyCert(bytes);
+        showVerifyResult(res);
+      }
+
+      async function boot() {
+        try {
+          vkp = await createVkpClient({ wasmUrl: './vkp.wasm' });
+          $('embed-status').textContent = 'vkp.wasm ready';
+          $('embed-status').classList.add('ready');
+          $('embed-sample').disabled = false;
+          $('embed-run-avalanche').disabled = false;
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'vkp:ready', version: '0.1.0' }, '*');
+          }
+        } catch (err) {
+          $('embed-status').textContent = `WASM error: ${err.message}`;
+          return;
+        }
+
+        $('embed-file').addEventListener('change', async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          verifyBytes(new Uint8Array(await f.arrayBuffer()));
+        });
+
+        $('embed-sample').addEventListener('click', () => {
+          const pngBytes = vkp.syntheticPng(Math.floor(Math.random() * 255));
+          const id = vkp.keygen({ pngBytes, userId: 'Embedded Demo <demo@vkp.cognotik.com>' });
+          verifyBytes(id.bundleBytes);
+        });
+
+        $('embed-run-avalanche').addEventListener('click', () => {
+          const seed = new Uint8Array(32).fill(0x42);
+          const ts = 1735000000;
+          const png1 = vkp.syntheticPng(11);
+          const png2 = vkp.syntheticPng(12);
+          const id1 = vkp.keygen({ pngBytes: png1, userId: 'Embed Demo', seedBytes: seed, timestamp: ts });
+          const id2 = vkp.keygen({ pngBytes: png2, userId: 'Embed Demo', seedBytes: seed, timestamp: ts });
+          const out = $('embed-avalanche-out');
+          out.classList.remove('hidden');
+          out.innerHTML = '';
+          for (const [label, id] of [
+            ['Image A (tag 11)', id1],
+            ['Image B (tag 12, same seed)', id2],
+          ]) {
+            const c = document.createElement('div');
+            c.className = 'card';
+            c.innerHTML = `<h3>${label}</h3><div class="kv-list"></div>`;
+            renderKv(c.querySelector('.kv-list'), [
+              ['Base Q (identical)', id.base_public_key],
+              ['H_img', id.image_sha256],
+              ['Derived P', id.public_key],
+              ['Fingerprint', id.fingerprint.toUpperCase()],
+            ]);
+            out.append(c);
+          }
+        });
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
