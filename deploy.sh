@@ -116,6 +116,7 @@ invalidate() {
   if [[ -n "$DISTRIBUTION_ID" ]]; then
     log "Invalidating CloudFront distribution ${DISTRIBUTION_ID}"
     aws cloudfront create-invalidation \
+      --no-cli-pager \
       --distribution-id "$DISTRIBUTION_ID" \
       --paths "/*" \
       --query 'Invalidation.Id' --output text
