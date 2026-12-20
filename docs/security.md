@@ -6,14 +6,14 @@ This document summarizes the security properties, mitigations, secret-handling r
 
 ## 1. Cryptographic Guarantees & Mitigations
 
-| Threat | Mitigation in VKP v1.0 |
-| :--- | :--- |
+| Threat                                                                                                       | Mitigation in VKP v1.0                                                                                                                                                                                                                   |
+| :----------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Retroactive image substitution** (attaching a new image $I'$ to an existing key $P$ via $Q' = P - H(I')G$) | **Taproot-style key-committed tweak**: $\text{enc}(Q)$ is hashed directly into $t = \text{HashToScalar}(\text{enc}(Q) \parallel H_{\text{img}})$. Substituting $I'$ requires solving a discrete-log / random-oracle fixed-point problem. |
-| **Modular reduction bias in scalar derivation** | **RFC 9380 `expand_message_xmd` (SHA-256)** with $L = 48$ output bytes reduced modulo $n$ ($> 128$-bit bias margin for NIST P-256). |
-| **ECDSA nonce reuse / biased nonces** | **RFC 6979** deterministic ECDSA nonces over SHA-256. |
-| **Cross-platform image decoding drift** | Strict 512×512 straight 8-bit RGBA canonicalization ignoring all ancillary PNG chunks (`gAMA`, `iCCP`, `sRGB`, `EXIF`, `tEXt`, compression/filter choices). |
-| **PNG decompression bombs & malformed packets** | PNG `IHDR` dimensions (`512×512`) are checked *before* allocating the 1 MiB RGBA buffer; hard `16 MiB` PNG size cap; `.vkp` SHA-256 integrity check verified before parsing; zero `unsafe` code in `vkp-core`. |
-| **Timing side channels** | Constant-time P-256 scalar arithmetic delegated to RustCrypto `p256`. |
+| **Modular reduction bias in scalar derivation**                                                              | **RFC 9380 `expand_message_xmd` (SHA-256)** with $L = 48$ output bytes reduced modulo $n$ ($> 128$-bit bias margin for NIST P-256).                                                                                                      |
+| **ECDSA nonce reuse / biased nonces**                                                                        | **RFC 6979** deterministic ECDSA nonces over SHA-256.                                                                                                                                                                                    |
+| **Cross-platform image decoding drift**                                                                      | Strict 512×512 straight 8-bit RGBA canonicalization ignoring all ancillary PNG chunks (`gAMA`, `iCCP`, `sRGB`, `EXIF`, `tEXt`, compression/filter choices).                                                                              |
+| **PNG decompression bombs & malformed packets**                                                              | PNG `IHDR` dimensions (`512×512`) are checked _before_ allocating the 1 MiB RGBA buffer; hard `16 MiB` PNG size cap; `.vkp` SHA-256 integrity check verified before parsing; zero `unsafe` code in `vkp-core`.                           |
+| **Timing side channels**                                                                                     | Constant-time P-256 scalar arithmetic delegated to RustCrypto `p256`.                                                                                                                                                                    |
 
 ---
 
@@ -43,6 +43,6 @@ This document summarizes the security properties, mitigations, secret-handling r
 
 ## 4. Explicit Non-Goals
 
-- **Not Biometric or Copyright Proof**: VKP proves that a specific keypair was generated from a specific 512×512 PNG. Anyone who possesses the same public image can derive a *different* VKP keypair (with a different $Q$, $P$, and fingerprint).
+- **Not Biometric or Copyright Proof**: VKP proves that a specific keypair was generated from a specific 512×512 PNG. Anyone who possesses the same public image can derive a _different_ VKP keypair (with a different $Q$, $P$, and fingerprint).
 - **Trust Distribution**: Establishing initial trust in a fingerprint (Web of Trust, TOFU, key transparency, out-of-band verification) remains the responsibility of the surrounding application.
 - **Encryption Subkeys (v1.0)**: VKP v1.0 focuses on identity certification and signing (ECDSA P-256). ECDH P-256 encryption subkeys are planned for a future extension.

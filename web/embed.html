@@ -4,18 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Visual Key Protocol (img-pgp) — Embed</title>
-    <meta name="description" content="Embeddable Visual Key Protocol (img-pgp) widget for verifying and exchanging cryptographic keys as visual fingerprints in the browser." />
+    <meta
+      name="description"
+      content="Embeddable Visual Key Protocol (img-pgp) widget for verifying and exchanging cryptographic keys as visual fingerprints in the browser."
+    />
     <link rel="canonical" href="https://img-pgp.cognotik.com/embed.html" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Visual Key Protocol (img-pgp)" />
     <meta property="og:title" content="Visual Key Protocol (img-pgp) — Embed" />
-    <meta property="og:description" content="Embeddable Visual Key Protocol (img-pgp) widget for verifying and exchanging cryptographic keys as visual fingerprints in the browser." />
+    <meta
+      property="og:description"
+      content="Embeddable Visual Key Protocol (img-pgp) widget for verifying and exchanging cryptographic keys as visual fingerprints in the browser."
+    />
     <meta property="og:url" content="https://img-pgp.cognotik.com/embed.html" />
     <meta property="og:image" content="https://tools.cognotik.com/companion/img-pgp/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Visual Key Protocol (img-pgp) — Embed" />
-    <meta name="twitter:description" content="Embeddable Visual Key Protocol (img-pgp) widget for verifying and exchanging cryptographic keys as visual fingerprints in the browser." />
-    <meta name="twitter:image" content="https://tools.cognotik.com/companion/img-pgp/og-image.png" />
+    <meta
+      name="twitter:description"
+      content="Embeddable Visual Key Protocol (img-pgp) widget for verifying and exchanging cryptographic keys as visual fingerprints in the browser."
+    />
+    <meta
+      name="twitter:image"
+      content="https://tools.cognotik.com/companion/img-pgp/og-image.png"
+    />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="stylesheet" href="./themes.css" />
     <link rel="stylesheet" href="./styles.css" />
@@ -68,7 +80,9 @@
         <label id="embed-drop" class="drop-zone">
           <input id="embed-file" type="file" accept=".vkp,.asc,.pgp,.gpg" />
           <strong>Drop a `.vkp` bundle or OpenPGP `.asc` certificate</strong>
-          <p class="muted">Or click "Generate &amp; Verify Sample" to test locally via WebAssembly.</p>
+          <p class="muted">
+            Or click "Generate &amp; Verify Sample" to test locally via WebAssembly.
+          </p>
         </label>
         <div class="row" style="margin-top: 0.75rem">
           <button type="button" id="embed-sample" class="btn btn-primary" disabled>
@@ -90,7 +104,8 @@
       <section id="embed-avalanche" class="card hidden">
         <h2>1-Bit Pixel Flip Avalanche</h2>
         <p class="muted">
-          Same 32-byte seed, same 512&times;512 image, with 1 least-significant bit flipped in pixel (0, 0).
+          Same 32-byte seed, same 512&times;512 image, with 1 least-significant bit flipped in pixel
+          (0, 0).
         </p>
         <button type="button" id="embed-run-avalanche" class="btn btn-primary" disabled>
           Run Avalanche Comparison
@@ -222,8 +237,18 @@
           const ts = 1735000000;
           const png1 = vkp.syntheticPng(11);
           const png2 = vkp.syntheticPng(12);
-          const id1 = vkp.keygen({ pngBytes: png1, userId: 'Embed Demo', seedBytes: seed, timestamp: ts });
-          const id2 = vkp.keygen({ pngBytes: png2, userId: 'Embed Demo', seedBytes: seed, timestamp: ts });
+          const id1 = vkp.keygen({
+            pngBytes: png1,
+            userId: 'Embed Demo',
+            seedBytes: seed,
+            timestamp: ts,
+          });
+          const id2 = vkp.keygen({
+            pngBytes: png2,
+            userId: 'Embed Demo',
+            seedBytes: seed,
+            timestamp: ts,
+          });
           const out = $('embed-avalanche-out');
           out.classList.remove('hidden');
           out.innerHTML = '';

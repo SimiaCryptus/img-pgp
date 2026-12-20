@@ -6,13 +6,13 @@ This specification documents the file extensions, MIME types, OpenPGP v4 packet 
 
 ## 1. File Types & Extensions
 
-| Artifact | Extension(s) | MIME Type | Purpose |
-| :--- | :--- | :--- | :--- |
-| **VKP Bundle** | `.vkp` | `application/vnd.cognotik.vkp` (`application/octet-stream`) | Self-contained Tier 1 bundle containing lossless 512×512 PNG, keys, and binary OpenPGP cert |
-| **Public Key** | `.pub.asc`, `.asc`, `.pgp` | `application/pgp-keys` | Standard OpenPGP v4 ECDSA P-256 public certificate with JPEG photo & VKP notations |
-| **Secret Key** | `.sec.asc`, `.asc` | `application/pgp-keys` | Standard OpenPGP v4 ECDSA P-256 secret key (unencrypted or AES-256-CFB S2K) |
-| **Canonical Image** | `.png` | `image/png` | Exact 512×512 lossless PNG bound to the identity |
-| **Signatures** | `.sig.asc`, `.asc` | `application/pgp-signature` | Standard OpenPGP detached signature or cleartext signed message |
+| Artifact            | Extension(s)               | MIME Type                                                   | Purpose                                                                                     |
+| :------------------ | :------------------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| **VKP Bundle**      | `.vkp`                     | `application/vnd.cognotik.vkp` (`application/octet-stream`) | Self-contained Tier 1 bundle containing lossless 512×512 PNG, keys, and binary OpenPGP cert |
+| **Public Key**      | `.pub.asc`, `.asc`, `.pgp` | `application/pgp-keys`                                      | Standard OpenPGP v4 ECDSA P-256 public certificate with JPEG photo & VKP notations          |
+| **Secret Key**      | `.sec.asc`, `.asc`         | `application/pgp-keys`                                      | Standard OpenPGP v4 ECDSA P-256 secret key (unencrypted or AES-256-CFB S2K)                 |
+| **Canonical Image** | `.png`                     | `image/png`                                                 | Exact 512×512 lossless PNG bound to the identity                                            |
+| **Signatures**      | `.sig.asc`, `.asc`         | `application/pgp-signature`                                 | Standard OpenPGP detached signature or cleartext signed message                             |
 
 ---
 
@@ -20,22 +20,23 @@ This specification documents the file extensions, MIME types, OpenPGP v4 packet 
 
 All multi-byte integers are **big-endian**. A valid `.vkp` bundle has the following exact byte layout:
 
-| Offset / Order | Field | Size | Encoding | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `0x00` | `magic` | 4 B | `56 4B 50 00` | ASCII `"VKP\0"` |
-| `0x04` | `version` | 1 B | `u8` | Protocol version (`0x01`) |
-| `0x05` | `suite_id` | 1 B | `u8` | Cryptographic suite (`0x01` = `p256-sha256`) |
-| `0x06` | `flags` | 2 B | `u16` BE | Bit 0 (`0x0001`): `HAS_OPENPGP_CERT` |
-| `0x08` | `base_public_key` | 33 B | SEC1 compressed | Base public key point $Q$ (`0x02`/`0x03 \|\| X`) |
-| `0x29` | `public_key` | 33 B | SEC1 compressed | Derived public key point $P = Q + tG$ |
-| `0x4A` | `image_sha256` | 32 B | Raw bytes | Canonical RGBA digest $H_{\text{img}}$ |
-| `0x6A` | `png_len` | 4 B | `u32` BE | Length of `png_bytes` ($1 \le \text{png\_len} \le 16{,}777{,}216$) |
-| `0x6E` | `png_bytes` | `png_len` B | Raw PNG | Lossless 512×512 PNG bytes |
-| `0x6E + png_len` | `cert_len` | 4 B | `u32` BE | Length of `cert_bytes` (`0` if `HAS_OPENPGP_CERT` is unset) |
-| `+4` | `cert_bytes` | `cert_len` B | OpenPGP packets | Raw binary OpenPGP v4 public certificate |
-| Final 32 B | `integrity_sha256` | 32 B | Raw bytes | SHA-256 over all preceding bytes (`0..len-32`) |
+| Offset / Order   | Field              | Size         | Encoding        | Description                                                        |
+| :--------------- | :----------------- | :----------- | :-------------- | :----------------------------------------------------------------- |
+| `0x00`           | `magic`            | 4 B          | `56 4B 50 00`   | ASCII `"VKP\0"`                                                    |
+| `0x04`           | `version`          | 1 B          | `u8`            | Protocol version (`0x01`)                                          |
+| `0x05`           | `suite_id`         | 1 B          | `u8`            | Cryptographic suite (`0x01` = `p256-sha256`)                       |
+| `0x06`           | `flags`            | 2 B          | `u16` BE        | Bit 0 (`0x0001`): `HAS_OPENPGP_CERT`                               |
+| `0x08`           | `base_public_key`  | 33 B         | SEC1 compressed | Base public key point $Q$ (`0x02`/`0x03 \|\| X`)                   |
+| `0x29`           | `public_key`       | 33 B         | SEC1 compressed | Derived public key point $P = Q + tG$                              |
+| `0x4A`           | `image_sha256`     | 32 B         | Raw bytes       | Canonical RGBA digest $H_{\text{img}}$                             |
+| `0x6A`           | `png_len`          | 4 B          | `u32` BE        | Length of `png_bytes` ($1 \le \text{png\_len} \le 16{,}777{,}216$) |
+| `0x6E`           | `png_bytes`        | `png_len` B  | Raw PNG         | Lossless 512×512 PNG bytes                                         |
+| `0x6E + png_len` | `cert_len`         | 4 B          | `u32` BE        | Length of `cert_bytes` (`0` if `HAS_OPENPGP_CERT` is unset)        |
+| `+4`             | `cert_bytes`       | `cert_len` B | OpenPGP packets | Raw binary OpenPGP v4 public certificate                           |
+| Final 32 B       | `integrity_sha256` | 32 B         | Raw bytes       | SHA-256 over all preceding bytes (`0..len-32`)                     |
 
 ### Security Limits
+
 - `png_len` MUST NOT exceed `16,777,216` bytes (16 MiB).
 - Trailing bytes after `integrity_sha256` are rejected.
 - `integrity_sha256` is verified in full before parsing embedded PNG or OpenPGP payloads.
@@ -58,20 +59,22 @@ VKP certificates emit five standard OpenPGP v4 packets in sequence:
 3. **User ID Self-Certification Signature** — Tag `2` (Version `4`, Type `0x13`, Algo `19`, Hash `8`):
    - **Hashed Subpackets**: Creation Time (`2`), Issuer Fingerprint (`33`), Key Flags (`27` = `0x03`), Primary User ID (`25` = `0x01`), Preferred Symmetric (`11`: `9, 7`), Preferred Hash (`21`: `8, 10`), Preferred Compression (`22`: `0`), Features (`30`: `0x01`), plus four **non-critical** human-readable (`0x80000000`) Notation Data subpackets (Type `20`):
 
-| Notation Name | Value Format | Example |
-| :--- | :--- | :--- |
-| `vkp-version@cognotik.com` | Decimal integer | `1` |
-| `vkp-suite@cognotik.com` | Suite string | `p256-sha256` |
-| `vkp-base-key@cognotik.com` | 66-char lowercase hex (compressed $Q$) | `032e32f2...fad1f1` |
+| Notation Name                   | Value Format                             | Example             |
+| :------------------------------ | :--------------------------------------- | :------------------ |
+| `vkp-version@cognotik.com`      | Decimal integer                          | `1`                 |
+| `vkp-suite@cognotik.com`        | Suite string                             | `p256-sha256`       |
+| `vkp-base-key@cognotik.com`     | 66-char lowercase hex (compressed $Q$)   | `032e32f2...fad1f1` |
 | `vkp-image-sha256@cognotik.com` | 64-char lowercase hex ($H_{\text{img}}$) | `4f9c6209...bd5699` |
 
-   - **Unhashed Subpackets**: Issuer Key ID (`16`, 8 bytes).
+- **Unhashed Subpackets**: Issuer Key ID (`16`, 8 bytes).
+
 4. **User Attribute Packet (Photographic ID)** — Tag `17`:
    - Image Attribute Subpacket (Type `1`) with 16-byte v1 header (`10 00 01 01` + 12 zero bytes) followed immediately by the deterministic JFIF JPEG bytes.
 5. **User Attribute Self-Certification Signature** — Tag `2` (Type `0x13`):
    - Carries the same four VKP Notation Data subpackets so the photo binding remains self-describing even if User IDs are stripped.
 
 ### ASCII Armor Framing
+
 Standard RFC 4880 Base64 (64-character lines) + CRC-24 checksum (`=xxxx`) for `PGP PUBLIC KEY BLOCK`, `PGP PRIVATE KEY BLOCK`, `PGP SIGNATURE`, and `PGP SIGNED MESSAGE` (cleartext with dash-escaping).
 
 ---

@@ -18,21 +18,21 @@ P     = Q + t * G
 
 ## 2. Key Files & Entry Points
 
-| Path | Role |
-| :--- | :--- |
-| `crates/vkp-core/src/crypto.rs` | RFC 9380 `expand_message_xmd`, P-256 key derivation, RFC 6979 ECDSA |
-| `crates/vkp-core/src/image.rs` | Strict 512×512 PNG canonicalizer, RGBA hashing, deterministic JPEG |
-| `crates/vkp-core/src/openpgp/` | Hand-rolled `#![no_std]` OpenPGP v4 packet, armor, S2K, cert, and signature codec |
-| `crates/vkp-core/src/bundle.rs` | Canonical `.vkp` binary bundle codec |
-| `crates/vkp-core/src/verify.rs` | Tier 1 (`tier1_full_png`) and Tier 2 (`tier2_cert_only`) verification engine |
-| `crates/vkp-cli/src/main.rs` | `img-pgp` CLI binary (`clap`) |
-| `crates/vkp-ffi/src/lib.rs` & `include/vkp.h` | Panic-safe C-ABI library |
-| `crates/vkp-wasm/src/lib.rs` | Zero-dependency `wasm32-unknown-unknown` linear-memory ABI |
-| `web/wasm-bridge.js` & `web/vkp-lib.mjs` | Low-level WASM bridge & typed ESM library wrapper (`web/vkp-lib.d.ts`) |
-| `web/index.html`, `web/app.js`, `web/embed.html` | Offline Studio PWA and chromeless iframe embed |
-| `theme.themecad.js` | ThemeCAD OKLab palette (generates `web/themes.css` + `web/theme-manifest.js`) |
-| `test-vectors/vector1.*` | Frozen deterministic VKP v1.0 test vectors |
-| `scripts/check.mjs` | Fail-at-end local & CI quality gate |
+| Path                                             | Role                                                                              |
+| :----------------------------------------------- | :-------------------------------------------------------------------------------- |
+| `crates/vkp-core/src/crypto.rs`                  | RFC 9380 `expand_message_xmd`, P-256 key derivation, RFC 6979 ECDSA               |
+| `crates/vkp-core/src/image.rs`                   | Strict 512×512 PNG canonicalizer, RGBA hashing, deterministic JPEG                |
+| `crates/vkp-core/src/openpgp/`                   | Hand-rolled `#![no_std]` OpenPGP v4 packet, armor, S2K, cert, and signature codec |
+| `crates/vkp-core/src/bundle.rs`                  | Canonical `.vkp` binary bundle codec                                              |
+| `crates/vkp-core/src/verify.rs`                  | Tier 1 (`tier1_full_png`) and Tier 2 (`tier2_cert_only`) verification engine      |
+| `crates/vkp-cli/src/main.rs`                     | `img-pgp` CLI binary (`clap`)                                                     |
+| `crates/vkp-ffi/src/lib.rs` & `include/vkp.h`    | Panic-safe C-ABI library                                                          |
+| `crates/vkp-wasm/src/lib.rs`                     | Zero-dependency `wasm32-unknown-unknown` linear-memory ABI                        |
+| `web/wasm-bridge.js` & `web/vkp-lib.mjs`         | Low-level WASM bridge & typed ESM library wrapper (`web/vkp-lib.d.ts`)            |
+| `web/index.html`, `web/app.js`, `web/embed.html` | Offline Studio PWA and chromeless iframe embed                                    |
+| `theme.themecad.js`                              | ThemeCAD OKLab palette (generates `web/themes.css` + `web/theme-manifest.js`)     |
+| `test-vectors/vector1.*`                         | Frozen deterministic VKP v1.0 test vectors                                        |
+| `scripts/check.mjs`                              | Fail-at-end local & CI quality gate                                               |
 
 ## 3. Essential Commands
 

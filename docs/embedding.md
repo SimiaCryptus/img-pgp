@@ -44,16 +44,16 @@ console.log(image_sha256);
 
 ### API Surface (`VkpClient`)
 
-| Method | Signature | Description |
-| :--- | :--- | :--- |
-| `hashPng(pngBytes)` | `(Uint8Array) => { image_sha256, width, height }` | Canonical 512×512 PNG decode & SHA-256 digest |
-| `canonicalizeRgba(rgbaBytes)` | `(Uint8Array) => Uint8Array` | Encode 1,048,576-byte RGBA buffer to metadata-free PNG |
-| `syntheticPng(tag?)` | `(number?) => Uint8Array` | Deterministic synthetic 512×512 test PNG |
-| `keygen(options)` | `(KeygenOptions) => KeygenResult` | Derive Taproot-style P-256 identity, OpenPGP certs, and `.vkp` bundle (`bundleBytes` decoded as `Uint8Array`) |
-| `verifyCert(certBytes, pngBytes?)` | `(Uint8Array \| string, Uint8Array?) => VerifyResult` | Tier 1 (with PNG) or Tier 2 (cert-only) verification |
-| `verifyBundle(bundleBytes)` | `(Uint8Array) => VerifyResult` | Tier 1 verification of a self-contained `.vkp` bundle |
-| `sign(options)` | `(SignOptions) => string` | Create OpenPGP detached or cleartext signature |
-| `verifySig(options)` | `(VerifySigOptions) => VerifySigResult` | Verify signature against `.vkp` bundle or public `.asc` |
+| Method                             | Signature                                             | Description                                                                                                   |
+| :--------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| `hashPng(pngBytes)`                | `(Uint8Array) => { image_sha256, width, height }`     | Canonical 512×512 PNG decode & SHA-256 digest                                                                 |
+| `canonicalizeRgba(rgbaBytes)`      | `(Uint8Array) => Uint8Array`                          | Encode 1,048,576-byte RGBA buffer to metadata-free PNG                                                        |
+| `syntheticPng(tag?)`               | `(number?) => Uint8Array`                             | Deterministic synthetic 512×512 test PNG                                                                      |
+| `keygen(options)`                  | `(KeygenOptions) => KeygenResult`                     | Derive Taproot-style P-256 identity, OpenPGP certs, and `.vkp` bundle (`bundleBytes` decoded as `Uint8Array`) |
+| `verifyCert(certBytes, pngBytes?)` | `(Uint8Array \| string, Uint8Array?) => VerifyResult` | Tier 1 (with PNG) or Tier 2 (cert-only) verification                                                          |
+| `verifyBundle(bundleBytes)`        | `(Uint8Array) => VerifyResult`                        | Tier 1 verification of a self-contained `.vkp` bundle                                                         |
+| `sign(options)`                    | `(SignOptions) => string`                             | Create OpenPGP detached or cleartext signature                                                                |
+| `verifySig(options)`               | `(VerifySigOptions) => VerifySigResult`               | Verify signature against `.vkp` bundle or public `.asc`                                                       |
 
 All instances are isolated (each `createVkpClient` owns its own `WebAssembly.Instance` linear memory) and never mutate globals.
 
@@ -76,10 +76,10 @@ Embed the interactive verification & 1-bit avalanche explorer without navigation
 
 ### Query Parameters
 
-| Parameter | Values | Default | Effect |
-| :--- | :--- | :--- | :--- |
-| `theme` | Any of the 13 ThemeCAD theme names (`dark`, `light`, `nordic`, `synthwave`, ...) | System `prefers-color-scheme` | Applies `[data-theme="..."]` immediately |
-| `mode` | `verify` \| `avalanche` | `verify` | Initial embedded view |
+| Parameter | Values                                                                           | Default                       | Effect                                   |
+| :-------- | :------------------------------------------------------------------------------- | :---------------------------- | :--------------------------------------- |
+| `theme`   | Any of the 13 ThemeCAD theme names (`dark`, `light`, `nordic`, `synthwave`, ...) | System `prefers-color-scheme` | Applies `[data-theme="..."]` immediately |
+| `mode`    | `verify` \| `avalanche`                                                          | `verify`                      | Initial embedded view                    |
 
 ### `postMessage` Protocol
 

@@ -32,12 +32,12 @@ flowchart TB
 
 ## 1. Crate Map
 
-| Crate | Path | Purpose & Key Dependencies |
-| :--- | :--- | :--- |
+| Crate          | Path               | Purpose & Key Dependencies                                                                                                                                                                                                                                                                                                                                                                    |
+| :------------- | :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`vkp-core`** | `crates/vkp-core/` | Pure-Rust, zero-`unsafe`, `#![no_std]` + `alloc` domain engine. Implements RFC 9380 `expand_message_xmd` (SHA-256), Taproot-style P-256 key derivation (`p256`), RFC 6979 ECDSA, OpenPGP v4 packet/armor/S2K codec (`sha2`, `sha1`, `aes`, `cfb-mode`, `zeroize`), `.vkp` bundle codec, and Tier 1/2 verification. Default `image-codecs` feature enables pure-Rust `png` and `jpeg-encoder`. |
-| **`vkp-cli`** | `crates/vkp-cli/` | Native `img-pgp` binary built with `clap`, `serde_json`, and `getrandom`. Exposes `keygen`, `verify`, `inspect`, `sign`, `verify-sig`, `bundle`, `unbundle`, `canonicalize`, and `vectors`. |
-| **`vkp-ffi`** | `crates/vkp-ffi/` | Panic-safe (`catch_unwind`) C-ABI `cdylib` + `staticlib` with `include/vkp.h` (`cbindgen.toml`) and C smoke test (`tests/c_smoke.c`). Explicit `vkp_buffer_free` and `vkp_buffer_free_secret` (zeroizing) memory ownership. |
-| **`vkp-wasm`** | `crates/vkp-wasm/` | Zero-dependency `wasm32-unknown-unknown` `cdylib` compiled without `wasm-bindgen`. Exposes a minimal linear-memory ABI (`vkp_wasm_alloc`, `vkp_wasm_dealloc`, `vkp_wasm_result_*`, `vkp_wasm_error_*`, `vkp_wasm_clear_result`) consumed directly by `web/wasm-bridge.js`. |
+| **`vkp-cli`**  | `crates/vkp-cli/`  | Native `img-pgp` binary built with `clap`, `serde_json`, and `getrandom`. Exposes `keygen`, `verify`, `inspect`, `sign`, `verify-sig`, `bundle`, `unbundle`, `canonicalize`, and `vectors`.                                                                                                                                                                                                   |
+| **`vkp-ffi`**  | `crates/vkp-ffi/`  | Panic-safe (`catch_unwind`) C-ABI `cdylib` + `staticlib` with `include/vkp.h` (`cbindgen.toml`) and C smoke test (`tests/c_smoke.c`). Explicit `vkp_buffer_free` and `vkp_buffer_free_secret` (zeroizing) memory ownership.                                                                                                                                                                   |
+| **`vkp-wasm`** | `crates/vkp-wasm/` | Zero-dependency `wasm32-unknown-unknown` `cdylib` compiled without `wasm-bindgen`. Exposes a minimal linear-memory ABI (`vkp_wasm_alloc`, `vkp_wasm_dealloc`, `vkp_wasm_result_*`, `vkp_wasm_error_*`, `vkp_wasm_clear_result`) consumed directly by `web/wasm-bridge.js`.                                                                                                                    |
 
 ---
 

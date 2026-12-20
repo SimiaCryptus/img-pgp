@@ -39,20 +39,20 @@ Global Options:
 
 Generate a VKP v1.0 OpenPGP identity from a canonical 512×512 PNG.
 
-| Flag | Required | Default | Description |
-| :--- | :---: | :--- | :--- |
-| `--image <PATH>` | Yes | — | Path to a 512×512 PNG image |
-| `--user-id <STRING>` | Yes | — | OpenPGP User ID (e.g. `"Alice Example <alice@example.com>"`) |
-| `--out-pub <PATH>` | No | stdout* | Output path for ASCII-armored public key (`.asc`) |
-| `--out-sec <PATH>` | No | — | Output path for ASCII-armored secret key (`.asc`) |
-| `--out-bundle <PATH>` | No | — | Output path for self-contained `.vkp` binary bundle |
-| `--passphrase-env <VAR>` | No | — | Environment variable containing secret-key passphrase |
-| `--passphrase <STR>` | No | — | Passphrase directly on CLI (testing/automation only; takes precedence over `--passphrase-env`) |
-| `--seed-hex <64HEX>` | No | CSPRNG | 64-character hex seed for deterministic key generation |
-| `--timestamp <U32>` | No | Current UTC | Unix timestamp for key and signature creation |
-| `--json` | No | `false` | Emit machine-readable JSON summary to `stdout` |
+| Flag                     | Required | Default     | Description                                                                                    |
+| :----------------------- | :------: | :---------- | :--------------------------------------------------------------------------------------------- |
+| `--image <PATH>`         |   Yes    | —           | Path to a 512×512 PNG image                                                                    |
+| `--user-id <STRING>`     |   Yes    | —           | OpenPGP User ID (e.g. `"Alice Example <alice@example.com>"`)                                   |
+| `--out-pub <PATH>`       |    No    | stdout*     | Output path for ASCII-armored public key (`.asc`)                                              |
+| `--out-sec <PATH>`       |    No    | —           | Output path for ASCII-armored secret key (`.asc`)                                              |
+| `--out-bundle <PATH>`    |    No    | —           | Output path for self-contained `.vkp` binary bundle                                            |
+| `--passphrase-env <VAR>` |    No    | —           | Environment variable containing secret-key passphrase                                          |
+| `--passphrase <STR>`     |    No    | —           | Passphrase directly on CLI (testing/automation only; takes precedence over `--passphrase-env`) |
+| `--seed-hex <64HEX>`     |    No    | CSPRNG      | 64-character hex seed for deterministic key generation                                         |
+| `--timestamp <U32>`      |    No    | Current UTC | Unix timestamp for key and signature creation                                                  |
+| `--json`                 |    No    | `false`     | Emit machine-readable JSON summary to `stdout`                                                 |
 
-*\*If none of `--out-pub`, `--out-sec`, `--out-bundle`, or `--json` are set, the armored public key is printed to `stdout`.*
+_\*If none of `--out-pub`, `--out-sec`, `--out-bundle`, or `--json` are set, the armored public key is printed to `stdout`._
 
 ```bash
 img-pgp keygen \
@@ -70,12 +70,12 @@ img-pgp keygen \
 
 Verify a `.vkp` bundle (Tier 1) or an OpenPGP certificate (Tier 2 alone, or Tier 1 with `--image`). Exits non-zero if verification fails.
 
-| Flag | Required | Description |
-| :--- | :---: | :--- |
-| `--bundle <PATH>` | Either `--bundle` or `--cert` | Path to `.vkp` binary bundle (Tier 1) |
-| `--cert <PATH>` | Either `--bundle` or `--cert` | Path to OpenPGP public certificate (`.asc` or `.pgp`) |
-| `--image <PATH>` | No | Canonical 512×512 PNG for Tier 1 verification with `--cert` |
-| `--json` | No | Emit structured `VerificationReport` JSON to `stdout` |
+| Flag              |           Required            | Description                                                 |
+| :---------------- | :---------------------------: | :---------------------------------------------------------- |
+| `--bundle <PATH>` | Either `--bundle` or `--cert` | Path to `.vkp` binary bundle (Tier 1)                       |
+| `--cert <PATH>`   | Either `--bundle` or `--cert` | Path to OpenPGP public certificate (`.asc` or `.pgp`)       |
+| `--image <PATH>`  |              No               | Canonical 512×512 PNG for Tier 1 verification with `--cert` |
+| `--json`          |              No               | Emit structured `VerificationReport` JSON to `stdout`       |
 
 ```bash
 img-pgp verify --bundle alice.vkp --json
@@ -89,13 +89,13 @@ img-pgp verify --cert alice.pub.asc
 
 Inspect a VKP certificate or `.vkp` bundle and optionally extract embedded assets.
 
-| Argument / Flag | Required | Description |
-| :--- | :---: | :--- |
-| `<INPUT>` | Yes | Path to `.asc`, `.pgp`, or `.vkp` file |
-| `--extract-jpeg <PATH>` | No | Write embedded OpenPGP JPEG photo to `<PATH>` |
-| `--extract-png <PATH>` | No | Write lossless 512×512 PNG from a `.vkp` bundle to `<PATH>` |
-| `--extract-cert <PATH>` | No | Write armored public OpenPGP cert from a `.vkp` bundle to `<PATH>` |
-| `--json` | No | Emit structured JSON metadata |
+| Argument / Flag         | Required | Description                                                        |
+| :---------------------- | :------: | :----------------------------------------------------------------- |
+| `<INPUT>`               |   Yes    | Path to `.asc`, `.pgp`, or `.vkp` file                             |
+| `--extract-jpeg <PATH>` |    No    | Write embedded OpenPGP JPEG photo to `<PATH>`                      |
+| `--extract-png <PATH>`  |    No    | Write lossless 512×512 PNG from a `.vkp` bundle to `<PATH>`        |
+| `--extract-cert <PATH>` |    No    | Write armored public OpenPGP cert from a `.vkp` bundle to `<PATH>` |
+| `--json`                |    No    | Emit structured JSON metadata                                      |
 
 ---
 
@@ -103,15 +103,15 @@ Inspect a VKP certificate or `.vkp` bundle and optionally extract embedded asset
 
 Sign a file or `stdin` (`-` or omitted) using a VKP secret key.
 
-| Argument / Flag | Required | Default | Description |
-| :--- | :---: | :--- | :--- |
-| `--sec <PATH>` | Yes | — | Path to VKP secret key (`.asc` or `.pgp`) |
-| `--passphrase-env <VAR>` | No | — | Environment variable containing passphrase |
-| `--passphrase <STR>` | No | — | Passphrase directly on CLI |
-| `--cleartext` | No | `false` | Emit an OpenPGP Cleartext Signed Message instead of a detached signature |
-| `--timestamp <U32>` | No | Current UTC | Unix signature timestamp |
-| `[INPUT]` | No | `stdin` | Input file path, or `-` for `stdin` |
-| `-o, --output <PATH>` | No | `stdout` | Output path for armored signature |
+| Argument / Flag          | Required | Default     | Description                                                              |
+| :----------------------- | :------: | :---------- | :----------------------------------------------------------------------- |
+| `--sec <PATH>`           |   Yes    | —           | Path to VKP secret key (`.asc` or `.pgp`)                                |
+| `--passphrase-env <VAR>` |    No    | —           | Environment variable containing passphrase                               |
+| `--passphrase <STR>`     |    No    | —           | Passphrase directly on CLI                                               |
+| `--cleartext`            |    No    | `false`     | Emit an OpenPGP Cleartext Signed Message instead of a detached signature |
+| `--timestamp <U32>`      |    No    | Current UTC | Unix signature timestamp                                                 |
+| `[INPUT]`                |    No    | `stdin`     | Input file path, or `-` for `stdin`                                      |
+| `-o, --output <PATH>`    |    No    | `stdout`    | Output path for armored signature                                        |
 
 ```bash
 echo "Release v1.0.0" | img-pgp sign --sec alice.sec.asc --cleartext -o release.signed.asc
@@ -123,13 +123,13 @@ echo "Release v1.0.0" | img-pgp sign --sec alice.sec.asc --cleartext -o release.
 
 Verify a detached or cleartext OpenPGP signature against a VKP public key or `.vkp` bundle.
 
-| Argument / Flag | Required | Description |
-| :--- | :---: | :--- |
-| `--cert <PATH>` | Yes | Path to VKP public certificate (`.asc`/`.pgp`) or `.vkp` bundle |
-| `--image <PATH>` | No | Optional 512×512 PNG to enforce Tier 1 identity verification |
-| `--sig <PATH>` | Yes | Path to detached `.asc` signature or cleartext signed message |
-| `[INPUT]` | Detached only | Original message file (omit for cleartext signatures) |
-| `--json` | No | Emit JSON verification result |
+| Argument / Flag  |   Required    | Description                                                     |
+| :--------------- | :-----------: | :-------------------------------------------------------------- |
+| `--cert <PATH>`  |      Yes      | Path to VKP public certificate (`.asc`/`.pgp`) or `.vkp` bundle |
+| `--image <PATH>` |      No       | Optional 512×512 PNG to enforce Tier 1 identity verification    |
+| `--sig <PATH>`   |      Yes      | Path to detached `.asc` signature or cleartext signed message   |
+| `[INPUT]`        | Detached only | Original message file (omit for cleartext signatures)           |
+| `--json`         |      No       | Emit JSON verification result                                   |
 
 ---
 

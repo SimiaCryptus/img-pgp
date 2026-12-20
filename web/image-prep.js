@@ -12,12 +12,7 @@ export function inspectPngHeader(bytes) {
     if (bytes[i] !== sig[i]) return null;
   }
   // IHDR chunk starts at byte 8: length(4), "IHDR"(4), width(4), height(4)
-  if (
-    bytes[12] !== 0x49 ||
-    bytes[13] !== 0x48 ||
-    bytes[14] !== 0x44 ||
-    bytes[15] !== 0x52
-  ) {
+  if (bytes[12] !== 0x49 || bytes[13] !== 0x48 || bytes[14] !== 0x44 || bytes[15] !== 0x52) {
     return null;
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

@@ -2,16 +2,7 @@
   "id": "img-pgp",
   "title": "Visual Key Protocol (img-pgp)",
   "description": "Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images using Taproot-style key-committed tweaks, with GnuPG interoperability, C-ABI library, CLI, and offline WASM Studio.",
-  "tags": [
-    "openpgp",
-    "cryptography",
-    "p256",
-    "ecdsa",
-    "png",
-    "identity",
-    "rust",
-    "wasm"
-  ],
+  "tags": ["openpgp", "cryptography", "p256", "ecdsa", "png", "identity", "rust", "wasm"],
   "category": "tool",
   "href": "https://img-pgp.cognotik.com/",
   "readme": "COGNOTIK.md",
@@ -23,4 +14,3 @@
   "icon": "VK",
   "launchLabel": "Open Visual Key Protocol Studio"
 }
-

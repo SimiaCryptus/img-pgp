@@ -197,7 +197,8 @@ export function buildDiagnosticsReport(context = {}) {
     app: 'img-pgp-studio',
     version: '0.1.0',
     generatedAt: new Date().toISOString(),
-    url: typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined,
+    url:
+      typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined,
     theme:
       typeof document !== 'undefined'
         ? document.documentElement.getAttribute('data-theme') || 'system'

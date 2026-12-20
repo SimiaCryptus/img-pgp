@@ -13,13 +13,22 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Visual Key Protocol (img-pgp)" />
     <meta property="og:title" content="Visual Key Protocol (img-pgp) Studio" />
-    <meta property="og:description" content="Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images locally in your browser." />
+    <meta
+      property="og:description"
+      content="Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images locally in your browser."
+    />
     <meta property="og:url" content="https://img-pgp.cognotik.com/" />
     <meta property="og:image" content="https://tools.cognotik.com/companion/img-pgp/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Visual Key Protocol (img-pgp) Studio" />
-    <meta name="twitter:description" content="Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images locally in your browser." />
-    <meta name="twitter:image" content="https://tools.cognotik.com/companion/img-pgp/og-image.png" />
+    <meta
+      name="twitter:description"
+      content="Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images locally in your browser."
+    />
+    <meta
+      name="twitter:image"
+      content="https://tools.cognotik.com/companion/img-pgp/og-image.png"
+    />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -53,18 +62,57 @@
         <details class="docs-menu" id="docs-menu">
           <summary>Docs &#9662;</summary>
           <div class="docs-dropdown">
-            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/COGNOTIK.md" target="_blank" rel="noopener noreferrer">Getting Started Guide</a>
-            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/model.md" target="_blank" rel="noopener noreferrer">Domain Model &amp; Math</a>
-            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/format.md" target="_blank" rel="noopener noreferrer">File &amp; Wire Formats</a>
-            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/cli.md" target="_blank" rel="noopener noreferrer">CLI Reference</a>
-            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/embedding.md" target="_blank" rel="noopener noreferrer">Embedding &amp; C-ABI</a>
-            <a href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/security.md" target="_blank" rel="noopener noreferrer">Security &amp; Threat Model</a>
-            <a href="https://raw.githubusercontent.com/SimiaCryptus/img-pgp/main/docs/onboarding.md" target="_blank" rel="noopener noreferrer">AI Agent Onboarding (raw .md)</a>
-            <a href="./embed.html" target="_blank" rel="noopener noreferrer">Live Embed Demo &#8599;</a>
+            <a
+              href="https://github.com/SimiaCryptus/img-pgp/blob/main/COGNOTIK.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Getting Started Guide</a
+            >
+            <a
+              href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/model.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Domain Model &amp; Math</a
+            >
+            <a
+              href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/format.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >File &amp; Wire Formats</a
+            >
+            <a
+              href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/cli.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >CLI Reference</a
+            >
+            <a
+              href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/embedding.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Embedding &amp; C-ABI</a
+            >
+            <a
+              href="https://github.com/SimiaCryptus/img-pgp/blob/main/docs/security.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Security &amp; Threat Model</a
+            >
+            <a
+              href="https://raw.githubusercontent.com/SimiaCryptus/img-pgp/main/docs/onboarding.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >AI Agent Onboarding (raw .md)</a
+            >
+            <a href="./embed.html" target="_blank" rel="noopener noreferrer"
+              >Live Embed Demo &#8599;</a
+            >
           </div>
         </details>
         <button type="button" id="btn-install-pwa" class="btn hidden">Install App</button>
-        <button type="button" id="btn-about" class="btn" aria-label="About Visual Key Protocol">About</button>
+        <button type="button" id="btn-about" class="btn" aria-label="About Visual Key Protocol">
+          About
+        </button>
       </div>
     </header>
 
@@ -84,19 +132,30 @@
             <label id="keygen-drop" class="drop-zone">
               <input id="keygen-file" type="file" accept="image/png,image/jpeg,image/webp" />
               <strong>Drop an image or click to choose</strong>
-              <p class="muted">Exact 512&times;512 PNGs are used verbatim; other images open the 512&times;512 square cropper.</p>
+              <p class="muted">
+                Exact 512&times;512 PNGs are used verbatim; other images open the 512&times;512
+                square cropper.
+              </p>
             </label>
             <div class="row" style="margin-top: 0.75rem">
-              <button type="button" id="btn-synthetic" class="btn">Generate Synthetic 512&times;512 PNG</button>
+              <button type="button" id="btn-synthetic" class="btn">
+                Generate Synthetic 512&times;512 PNG
+              </button>
               <span id="img-mode-badge" class="badge badge-warn hidden"></span>
             </div>
 
             <div id="keygen-preview-wrap" class="preview-wrap hidden">
               <canvas id="crop-canvas" class="preview-canvas" width="512" height="512"></canvas>
               <div id="crop-controls" class="crop-controls hidden">
-                <label>Zoom <input id="crop-zoom" type="range" min="1" max="3" step="0.05" value="1" /></label>
-                <label>Pan X <input id="crop-x" type="range" min="-1" max="1" step="0.02" value="0" /></label>
-                <label>Pan Y <input id="crop-y" type="range" min="-1" max="1" step="0.02" value="0" /></label>
+                <label
+                  >Zoom <input id="crop-zoom" type="range" min="1" max="3" step="0.05" value="1"
+                /></label>
+                <label
+                  >Pan X <input id="crop-x" type="range" min="-1" max="1" step="0.02" value="0"
+                /></label>
+                <label
+                  >Pan Y <input id="crop-y" type="range" min="-1" max="1" step="0.02" value="0"
+                /></label>
               </div>
             </div>
           </div>
@@ -109,14 +168,22 @@
             </div>
             <div class="field">
               <label for="pass-input">Secret Key Passphrase (optional, AES-256 S2K)</label>
-              <input id="pass-input" type="password" placeholder="Leave blank for unencrypted secret key" />
+              <input
+                id="pass-input"
+                type="password"
+                placeholder="Leave blank for unencrypted secret key"
+              />
             </div>
             <div class="field">
-              <label for="seed-input">Deterministic 64-hex Seed (optional; leave blank for CSPRNG)</label>
+              <label for="seed-input"
+                >Deterministic 64-hex Seed (optional; leave blank for CSPRNG)</label
+              >
               <input id="seed-input" type="text" placeholder="Random via crypto.getRandomValues" />
             </div>
             <div class="row">
-              <button type="button" id="btn-keygen" class="btn btn-primary" disabled>Generate VKP Identity</button>
+              <button type="button" id="btn-keygen" class="btn btn-primary" disabled>
+                Generate VKP Identity
+              </button>
               <span id="keygen-msg" class="muted"></span>
             </div>
 
@@ -126,7 +193,9 @@
 
               <h3>Export Artifacts</h3>
               <div class="row" style="margin-top: 0.5rem">
-                <button type="button" id="dl-pub" class="btn btn-primary">Download Public (.asc)</button>
+                <button type="button" id="dl-pub" class="btn btn-primary">
+                  Download Public (.asc)
+                </button>
                 <button type="button" id="dl-sec" class="btn">Download Secret (.asc)</button>
                 <button type="button" id="dl-png" class="btn">Download Canonical (.png)</button>
                 <button type="button" id="dl-bundle" class="btn">Download Bundle (.vkp)</button>
@@ -155,21 +224,31 @@
               <p class="muted" id="verify-png-name">No external PNG selected</p>
             </label>
             <div class="row" style="margin-top: 0.75rem">
-              <button type="button" id="btn-verify-current" class="btn" disabled>Verify Current Generated Identity</button>
-              <button type="button" id="btn-verify-run" class="btn btn-primary" disabled>Run Verification</button>
+              <button type="button" id="btn-verify-current" class="btn" disabled>
+                Verify Current Generated Identity
+              </button>
+              <button type="button" id="btn-verify-run" class="btn btn-primary" disabled>
+                Run Verification
+              </button>
             </div>
           </div>
 
           <div class="card">
             <h2>Verification Result</h2>
-            <div id="verify-empty" class="muted">Drop a `.vkp` bundle or OpenPGP certificate to inspect and verify.</div>
+            <div id="verify-empty" class="muted">
+              Drop a `.vkp` bundle or OpenPGP certificate to inspect and verify.
+            </div>
             <div id="verify-output" class="hidden">
               <div class="row" style="margin-bottom: 0.75rem">
                 <span id="verify-tier-badge" class="badge"></span>
                 <strong id="verify-uid"></strong>
               </div>
               <div class="preview-wrap">
-                <img id="verify-photo" class="preview-img hidden" alt="Verified VKP Identity Photo" />
+                <img
+                  id="verify-photo"
+                  class="preview-img hidden"
+                  alt="Verified VKP Identity Photo"
+                />
               </div>
               <div class="kv-list" id="verify-kv"></div>
               <h3>Verification Checks</h3>
@@ -185,10 +264,17 @@
           <div class="card">
             <h2>Sign Message</h2>
             <div class="row" style="margin-bottom: 0.75rem">
-              <button type="button" id="btn-use-current-sec" class="btn" disabled>Use Current Identity Secret Key</button>
+              <button type="button" id="btn-use-current-sec" class="btn" disabled>
+                Use Current Identity Secret Key
+              </button>
               <label class="btn" style="cursor: pointer">
                 Load Secret `.asc`
-                <input id="sign-sec-file" type="file" accept=".asc,.pgp,.gpg" style="display: none" />
+                <input
+                  id="sign-sec-file"
+                  type="file"
+                  accept=".asc,.pgp,.gpg"
+                  style="display: none"
+                />
               </label>
             </div>
             <div class="field">
@@ -200,7 +286,9 @@
               <textarea id="sign-msg">Hello from Visual Key Protocol (img-pgp)!</textarea>
             </div>
             <div class="row">
-              <button type="button" id="btn-sign-clear" class="btn btn-primary">Cleartext Sign</button>
+              <button type="button" id="btn-sign-clear" class="btn btn-primary">
+                Cleartext Sign
+              </button>
               <button type="button" id="btn-sign-detach" class="btn">Detached Sign</button>
             </div>
             <div class="field" style="margin-top: 0.85rem">
@@ -212,21 +300,36 @@
           <div class="card">
             <h2>Verify Signature</h2>
             <div class="row" style="margin-bottom: 0.75rem">
-              <button type="button" id="btn-use-current-pub" class="btn" disabled>Use Current Identity Bundle</button>
+              <button type="button" id="btn-use-current-pub" class="btn" disabled>
+                Use Current Identity Bundle
+              </button>
               <label class="btn" style="cursor: pointer">
                 Load `.vkp` or Public `.asc`
-                <input id="vsig-cert-file" type="file" accept=".vkp,.asc,.pgp,.gpg" style="display: none" />
+                <input
+                  id="vsig-cert-file"
+                  type="file"
+                  accept=".vkp,.asc,.pgp,.gpg"
+                  style="display: none"
+                />
               </label>
             </div>
             <div class="field">
               <label for="vsig-sig">Signed Message (Cleartext) or Detached Signature</label>
-              <textarea id="vsig-sig" placeholder="Paste -----BEGIN PGP SIGNED MESSAGE----- or -----BEGIN PGP SIGNATURE-----"></textarea>
+              <textarea
+                id="vsig-sig"
+                placeholder="Paste -----BEGIN PGP SIGNED MESSAGE----- or -----BEGIN PGP SIGNATURE-----"
+              ></textarea>
             </div>
             <div class="field">
               <label for="vsig-msg">Original Message (only required for Detached Signatures)</label>
-              <textarea id="vsig-msg" placeholder="Leave blank for Cleartext Signed Messages"></textarea>
+              <textarea
+                id="vsig-msg"
+                placeholder="Leave blank for Cleartext Signed Messages"
+              ></textarea>
             </div>
-            <button type="button" id="btn-verify-sig" class="btn btn-primary">Verify Signature</button>
+            <button type="button" id="btn-verify-sig" class="btn btn-primary">
+              Verify Signature
+            </button>
             <div id="vsig-result" class="hidden" style="margin-top: 0.85rem">
               <div class="row">
                 <span id="vsig-badge" class="badge"></span>
@@ -246,12 +349,15 @@
         <div class="card">
           <h2>Avalanche &amp; Taproot-Style Key Binding Demo</h2>
           <p class="muted">
-            VKP derives <code>H_img = SHA-256("VKP-v1-image" || RGBA)</code>, commits the base public key <code>Q = sG</code> into
-            <code>t = HashToScalar(enc(Q) || H_img)</code> (RFC 9380 XMD/SHA-256, L=48), and sets <code>k = (s + t) mod n</code>,
-            <code>P = Q + tG</code>. Flipping even 1 least-significant bit of 1 pixel completely changes <code>H_img</code>, <code>t</code>,
-            <code>P</code>, and the OpenPGP fingerprint.
+            VKP derives <code>H_img = SHA-256("VKP-v1-image" || RGBA)</code>, commits the base
+            public key <code>Q = sG</code> into <code>t = HashToScalar(enc(Q) || H_img)</code> (RFC
+            9380 XMD/SHA-256, L=48), and sets <code>k = (s + t) mod n</code>,
+            <code>P = Q + tG</code>. Flipping even 1 least-significant bit of 1 pixel completely
+            changes <code>H_img</code>, <code>t</code>, <code>P</code>, and the OpenPGP fingerprint.
           </p>
-          <button type="button" id="btn-avalanche" class="btn btn-primary">Run 1-Bit Pixel Flip Demo</button>
+          <button type="button" id="btn-avalanche" class="btn btn-primary">
+            Run 1-Bit Pixel Flip Demo
+          </button>
           <div id="avalanche-output" class="avalanche-grid hidden"></div>
         </div>
       </section>
@@ -267,25 +373,47 @@
             <div class="about-meta">v0.1.0 &middot; MIT OR Apache-2.0</div>
           </div>
         </div>
-        <button type="button" id="btn-about-close" class="btn" aria-label="Close About dialog">&times;</button>
+        <button type="button" id="btn-about-close" class="btn" aria-label="Close About dialog">
+          &times;
+        </button>
       </div>
 
       <p class="muted">
-        Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512&times;512 PNG images using
-        Taproot-style key-committed tweaks.
+        Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512&times;512 PNG
+        images using Taproot-style key-committed tweaks.
       </p>
 
       <div class="about-privacy">
-        <strong>Privacy &amp; Local-First:</strong> Runs 100% locally in your browser via WebAssembly
-        (<code>vkp.wasm</code>). No images, passphrases, or secret keys leave your device, and secrets are never
-        persisted to browser storage.
+        <strong>Privacy &amp; Local-First:</strong> Runs 100% locally in your browser via
+        WebAssembly (<code>vkp.wasm</code>). No images, passphrases, or secret keys leave your
+        device, and secrets are never persisted to browser storage.
       </div>
 
       <div class="about-links">
-        <a class="btn" href="https://tools.cognotik.com" target="_blank" rel="noopener noreferrer">Cognotik Tools &#8599;</a>
-        <a class="btn" href="https://tools.cognotik.com/companion/img-pgp/" target="_blank" rel="noopener noreferrer">Companion Page &#8599;</a>
-        <a class="btn" href="https://github.com/SimiaCryptus/img-pgp" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
-        <a class="btn" href="https://github.com/SimiaCryptus/img-pgp/issues" target="_blank" rel="noopener noreferrer">Issues &#8599;</a>
+        <a class="btn" href="https://tools.cognotik.com" target="_blank" rel="noopener noreferrer"
+          >Cognotik Tools &#8599;</a
+        >
+        <a
+          class="btn"
+          href="https://tools.cognotik.com/companion/img-pgp/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Companion Page &#8599;</a
+        >
+        <a
+          class="btn"
+          href="https://github.com/SimiaCryptus/img-pgp"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub &#8599;</a
+        >
+        <a
+          class="btn"
+          href="https://github.com/SimiaCryptus/img-pgp/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Issues &#8599;</a
+        >
       </div>
 
       <div class="about-diag">

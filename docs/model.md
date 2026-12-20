@@ -26,20 +26,20 @@ flowchart LR
 
 ## 2. Cryptographic Suite (`vkp-v1-p256-sha256`)
 
-| Parameter | Specification |
-| :--- | :--- |
-| **Suite ID** | String `"p256-sha256"`, binary byte `0x01` |
-| **Elliptic Curve** | NIST P-256 (`secp256r1`), prime order $n$, generator $G$ |
-| **Curve OID** | `1.2.840.10045.3.1.7` (OpenPGP wire bytes: `2A 86 48 CE 3D 03 01 07`) |
-| **Hash Function** | SHA-256 (OpenPGP Hash Algorithm ID `8`) |
-| **Signature Scheme** | ECDSA over P-256 with SHA-256 (OpenPGP Public-Key Algorithm ID `19`), RFC 6979 deterministic nonces |
-| **Hash-to-Scalar** | RFC 9380 `expand_message_xmd` (SHA-256, $L = 48$ bytes) reduced modulo $n$ |
-| **VKP Point Encoding** | SEC1 compressed (33 bytes: `0x02`/`0x03 || X`) |
-| **OpenPGP Point Encoding** | SEC1 uncompressed (65 bytes: `0x04 || X || Y`) wrapped as an OpenPGP MPI |
+| Parameter                  | Specification                                                                                       |
+| :------------------------- | :-------------------------------------------------------------------------------------------------- |
+| **Suite ID**               | String `"p256-sha256"`, binary byte `0x01`                                                          |
+| **Elliptic Curve**         | NIST P-256 (`secp256r1`), prime order $n$, generator $G$                                            |
+| **Curve OID**              | `1.2.840.10045.3.1.7` (OpenPGP wire bytes: `2A 86 48 CE 3D 03 01 07`)                               |
+| **Hash Function**          | SHA-256 (OpenPGP Hash Algorithm ID `8`)                                                             |
+| **Signature Scheme**       | ECDSA over P-256 with SHA-256 (OpenPGP Public-Key Algorithm ID `19`), RFC 6979 deterministic nonces |
+| **Hash-to-Scalar**         | RFC 9380 `expand_message_xmd` (SHA-256, $L = 48$ bytes) reduced modulo $n$                          |
+| **VKP Point Encoding**     | SEC1 compressed (33 bytes: `0x02`/`0x03                                                             |     | X`) |
+| **OpenPGP Point Encoding** | SEC1 uncompressed (65 bytes: `0x04                                                                  |     | X   |     | Y`) wrapped as an OpenPGP MPI |
 
 ### Why NIST P-256 Instead of Ed25519?
 
-OpenPGP Ed25519 secret keys store a 32-byte *seed* that is expanded via SHA-512 and clamped before scalar multiplication (RFC 8032). Because of that seed-expansion step, additive scalar tweaking $k = (s + t) \bmod n$ cannot be represented as a standard Ed25519 seed. ECDSA NIST P-256 secret keys store raw scalars in $[1, n - 1]$, allowing additive tweaking to produce a completely standard OpenPGP v4 key compatible with GnuPG 2.4+, Sequoia, and OpenPGP.js.
+OpenPGP Ed25519 secret keys store a 32-byte _seed_ that is expanded via SHA-512 and clamped before scalar multiplication (RFC 8032). Because of that seed-expansion step, additive scalar tweaking $k = (s + t) \bmod n$ cannot be represented as a standard Ed25519 seed. ECDSA NIST P-256 secret keys store raw scalars in $[1, n - 1]$, allowing additive tweaking to produce a completely standard OpenPGP v4 key compatible with GnuPG 2.4+, Sequoia, and OpenPGP.js.
 
 ---
 
@@ -60,6 +60,7 @@ A valid VKP source image MUST satisfy these invariants:
 ### Deterministic OpenPGP JPEG Photo
 
 To populate the OpenPGP User Attribute packet (Tag 17, JPEG) deterministically from canonical RGBA:
+
 1. Flatten alpha over opaque white (`#FFFFFF`) using exact integer rounding:
    $$c_{\text{rgb}} = \left\lfloor \frac{c \cdot \alpha + 255 \cdot (255 - \alpha) + 127}{255} \right\rfloor$$
 2. Encode as baseline JFIF JPEG (`4:2:0` chroma subsampling, quality `85`, no EXIF/COM/ICC markers).
@@ -81,16 +82,16 @@ VKP v1.0 prevents this using a Taproot-style (BIP-341) key-committed tweak:
    $$k = (s + t) \bmod n, \qquad P = Q + tG$$
    If $k = 0$ or $P = \mathcal{O}$, restart with fresh entropy. Zeroize $s$ immediately; only $k$ is required for signing.
 
-Because $\text{enc}(Q)$ is hashed *inside* $t$, substituting a new image $I'$ for an existing $P$ requires finding $Q'$ such that $Q' + \text{HashToScalar}(\text{enc}(Q') \parallel H_{\text{img}}') \cdot G = P$, which is infeasible in the Random Oracle Model.
+Because $\text{enc}(Q)$ is hashed _inside_ $t$, substituting a new image $I'$ for an existing $P$ requires finding $Q'$ such that $Q' + \text{HashToScalar}(\text{enc}(Q') \parallel H_{\text{img}}') \cdot G = P$, which is infeasible in the Random Oracle Model.
 
 ---
 
 ## 5. Verification Tiers & Invariants
 
-| Tier | Identifier | Inputs | Verified Invariants |
-| :--- | :--- | :--- | :--- |
-| **Tier 1** | `tier1_full_png` | `.vkp` bundle **or** `(cert + 512×512 PNG)` | Strict 512×512 PNG decode; $H_{\text{img}}$ matches signed `vkp-image-sha256` notation; $Q, P \in E(\mathbb{F}_p) \setminus \{\mathcal{O}\}$; $P = Q + tG$; valid OpenPGP v4 User ID & Photo self-certifications |
-| **Tier 2** | `tier2_cert_only` | OpenPGP public cert (`.asc` / `.pgp`) only | All curve, tweak ($P = Q + tG$), notation, and OpenPGP self-certification checks pass; embedded JPEG photo extracted; explicitly reports `png_verified = false` |
+| Tier       | Identifier        | Inputs                                      | Verified Invariants                                                                                                                                                                                              |
+| :--------- | :---------------- | :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tier 1** | `tier1_full_png`  | `.vkp` bundle **or** `(cert + 512×512 PNG)` | Strict 512×512 PNG decode; $H_{\text{img}}$ matches signed `vkp-image-sha256` notation; $Q, P \in E(\mathbb{F}_p) \setminus \{\mathcal{O}\}$; $P = Q + tG$; valid OpenPGP v4 User ID & Photo self-certifications |
+| **Tier 2** | `tier2_cert_only` | OpenPGP public cert (`.asc` / `.pgp`) only  | All curve, tweak ($P = Q + tG$), notation, and OpenPGP self-certification checks pass; embedded JPEG photo extracted; explicitly reports `png_verified = false`                                                  |
 
 ## 6. Complexity Bounds
 

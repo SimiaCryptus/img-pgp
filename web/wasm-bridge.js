@@ -103,7 +103,9 @@ export class VkpWasm {
 
     const pngBuf = this._allocBytes(pngBytes);
     const uidBuf = this._allocBytes(textEncoder.encode(userId));
-    const passBuf = this._allocBytes(passphrase ? textEncoder.encode(passphrase) : new Uint8Array(0));
+    const passBuf = this._allocBytes(
+      passphrase ? textEncoder.encode(passphrase) : new Uint8Array(0)
+    );
     const seedBuf = this._allocBytes(seed);
     const saltBuf = this._allocBytes(salt);
     const ivBuf = this._allocBytes(iv);
@@ -119,7 +121,7 @@ export class VkpWasm {
         seedBuf.ptr,
         saltBuf.ptr,
         ivBuf.ptr,
-        ts,
+        ts
       );
       if (rc !== 0) throw new Error(this._readError());
       // Clear linear memory result buffer immediately after copying out secret key
@@ -161,7 +163,9 @@ export class VkpWasm {
   sign({ secretCertBytes, passphrase = '', messageBytes, cleartext = false, timestamp = null }) {
     const ts = timestamp !== null ? timestamp >>> 0 : Math.floor(Date.now() / 1000) >>> 0;
     const secBuf = this._allocBytes(secretCertBytes);
-    const passBuf = this._allocBytes(passphrase ? textEncoder.encode(passphrase) : new Uint8Array(0));
+    const passBuf = this._allocBytes(
+      passphrase ? textEncoder.encode(passphrase) : new Uint8Array(0)
+    );
     const msgBuf = this._allocBytes(messageBytes);
     try {
       const rc = this.exp.vkp_wasm_sign(
@@ -172,7 +176,7 @@ export class VkpWasm {
         msgBuf.ptr,
         msgBuf.len,
         ts,
-        cleartext ? 1 : 0,
+        cleartext ? 1 : 0
       );
       if (rc !== 0) throw new Error(this._readError());
       return textDecoder.decode(this._readResultBytes());
@@ -194,7 +198,7 @@ export class VkpWasm {
         msgBuf.ptr,
         msgBuf.len,
         sigBuf.ptr,
-        sigBuf.len,
+        sigBuf.len
       );
       if (rc !== 0) throw new Error(this._readError());
       return JSON.parse(textDecoder.decode(this._readResultBytes()));

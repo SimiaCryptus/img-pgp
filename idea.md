@@ -3,7 +3,7 @@ The protocol should make the image a mandatory cryptographic component of the pu
 # **Visual Key Protocol (VKP)**
 
 **Version:** 0.1 Draft  
- **Status:** Proposed
+**Status:** Proposed
 
 ## **1\. Purpose**
 
@@ -11,9 +11,9 @@ VKP defines asymmetric cryptographic identities bound to immutable 512×512 PNG 
 
 Each identity consists of:
 
-* A canonical PNG image.  
-* A publicly verifiable derived public key.  
-* A corresponding secret private key.
+- A canonical PNG image.
+- A publicly verifiable derived public key.
+- A corresponding secret private key.
 
 The image serves as the human-recognizable representation of the cryptographic identity.
 
@@ -23,10 +23,10 @@ VKP does not establish real-world identity or require facial recognition.
 
 VKP uses:
 
-* A standardized prime-order elliptic-curve group with generator GG and order nn.  
-* SHA-256 for hashing.  
-* A domain-separated hash-to-scalar function.  
-* A compatible digital signature scheme.
+- A standardized prime-order elliptic-curve group with generator GG and order nn.
+- SHA-256 for hashing.
+- A domain-separated hash-to-scalar function.
+- A compatible digital signature scheme.
 
 All implementations MUST use the same specified curve, encodings, and hash-to-scalar algorithm.
 
@@ -34,10 +34,10 @@ All implementations MUST use the same specified curve, encodings, and hash-to-sc
 
 The identity image MUST:
 
-1. Be a valid PNG.  
-2. Have dimensions of exactly 512×512 pixels.  
-3. Decode to 8-bit RGBA pixels.  
-4. Use a deterministic, standardized decoding procedure.  
+1. Be a valid PNG.
+2. Have dimensions of exactly 512×512 pixels.
+3. Decode to 8-bit RGBA pixels.
+4. Use a deterministic, standardized decoding procedure.
 5. Be hashed using its canonical row-major RGBA pixel representation.
 
 PNG metadata, compression settings, and ancillary chunks MUST NOT influence identity derivation.
@@ -66,11 +66,11 @@ If k=0k=0, key generation MUST restart.
 
 Here:
 
-* ss: secret base scalar.  
-* QQ: public base point.  
-* hh: image-derived scalar.  
-* kk: effective private key.  
-* PP: image-bound public key.
+- ss: secret base scalar.
+- QQ: public base point.
+- hh: image-derived scalar.
+- kk: effective private key.
+- PP: image-bound public key.
 
 The effective private key MUST remain confidential.
 
@@ -78,13 +78,13 @@ The effective private key MUST remain confidential.
 
 A VKP public identity MUST contain:
 
-| Field | Description |
-| ----- | ----- |
-| `version` | Protocol version |
-| `algorithm` | Cryptographic suite identifier |
-| `image` | Canonical 512×512 PNG |
-| `basePublicKey` | Encoded point QQ |
-| `publicKey` | Encoded point PP |
+| Field           | Description                    |
+| --------------- | ------------------------------ |
+| `version`       | Protocol version               |
+| `algorithm`     | Cryptographic suite identifier |
+| `image`         | Canonical 512×512 PNG          |
+| `basePublicKey` | Encoded point QQ               |
+| `publicKey`     | Encoded point PP               |
 
 The image MUST accompany the public key whenever a complete VKP identity is distributed.
 
@@ -94,10 +94,10 @@ A canonical binary serialization MUST be defined before interoperable deployment
 
 Given a public bundle, a verifier MUST:
 
-1. Validate the protocol version and algorithm.  
-2. Decode and validate the PNG.  
-3. Compute the canonical image scalar hh.  
-4. Decode and validate QQ and PP.  
+1. Validate the protocol version and algorithm.
+2. Decode and validate the PNG.
+3. Compute the canonical image scalar hh.
+4. Decode and validate QQ and PP.
 5. Calculate:
 
 P′=Q+hGP'=Q+hG
@@ -120,21 +120,21 @@ Applications requiring proof of key ownership MUST verify a signature over an ap
 
 ## **8\. Identity semantics**
 
-* The image is immutable for a given identity.  
-* Different canonical pixel data generally produces a different derived public key.  
-* Identical images MAY be used by multiple identities.  
-* Multiple identities MAY depict the same person or object.  
-* Image contents carry no mandatory semantic meaning.  
-* No biometric uniqueness is asserted.  
-* A changed image constitutes a different VKP identity, subject to the extremely unlikely possibility of a cryptographic collision.
+- The image is immutable for a given identity.
+- Different canonical pixel data generally produces a different derived public key.
+- Identical images MAY be used by multiple identities.
+- Multiple identities MAY depict the same person or object.
+- Image contents carry no mandatory semantic meaning.
+- No biometric uniqueness is asserted.
+- A changed image constitutes a different VKP identity, subject to the extremely unlikely possibility of a cryptographic collision.
 
 ## **9\. Security considerations**
 
-1. **Public images:** The image and public bundle reveal no private scalar under the discrete-logarithm assumption.  
-2. **Impersonation:** Anyone may create another identity using the same image. Image ownership is not established.  
-3. **Key substitution:** The derivation equation alone does not authenticate a bundle. Applications MUST establish trust in the public key separately.  
-4. **Private-key storage:** Secret scalars MUST be generated using cryptographically secure randomness and stored securely.  
-5. **Canonicalization:** Implementations MUST reject unsupported image representations rather than silently reinterpret pixels.  
+1. **Public images:** The image and public bundle reveal no private scalar under the discrete-logarithm assumption.
+2. **Impersonation:** Anyone may create another identity using the same image. Image ownership is not established.
+3. **Key substitution:** The derivation equation alone does not authenticate a bundle. Applications MUST establish trust in the public key separately.
+4. **Private-key storage:** Secret scalars MUST be generated using cryptographically secure randomness and stored securely.
+5. **Canonicalization:** Implementations MUST reject unsupported image representations rather than silently reinterpret pixels.
 6. **Cryptographic agility:** Algorithm identifiers MUST prevent incompatible derivations from being confused.
 
 ## **10\. Design principle**
@@ -151,9 +151,9 @@ It is an immutable input to the identity's cryptographic construction.
 
 Before implementation, version 1.0 needs:
 
-1. A specific elliptic curve and signature algorithm.  
-2. Exact hash-to-scalar and point-encoding rules.  
-3. A canonical binary bundle format.  
+1. A specific elliptic curve and signature algorithm.
+2. Exact hash-to-scalar and point-encoding rules.
+3. A canonical binary bundle format.
 4. Test vectors for key generation and verification.
 
 **Important limitation:** This construction binds an image to a public key, but does not make the image uniquely determine that key. The base public key QQ is also an input. This is necessary to preserve a secret private key while allowing public verification.
@@ -166,11 +166,11 @@ There are two wrinkles: image encoding and cryptographic algorithm compatibility
 
 The pipeline becomes:
 
-1. Accept a 512×512 PNG.  
-2. Canonicalize its decoded pixels.  
-3. Derive an image-dependent keypair using a secret random scalar.  
-4. Encode that keypair as a standard OpenPGP key.  
-5. Attach the image as a certified photographic user ID.  
+1. Accept a 512×512 PNG.
+2. Canonicalize its decoded pixels.
+3. Derive an image-dependent keypair using a secret random scalar.
+4. Encode that keypair as a standard OpenPGP key.
+5. Attach the image as a certified photographic user ID.
 6. Export ordinary OpenPGP public and secret key material.
 
 No custom key packet is necessary.
@@ -187,8 +187,8 @@ GnuPG's `addphoto` command, for example, expects a JPEG file. [\[gnupg.org\]](ht
 
 So I would distinguish:
 
-* **Canonical source:** 512×512 PNG, used for cryptographic derivation.  
-* **Photographic identity:** Deterministically encoded JPEG, embedded in the OpenPGP certificate.
+- **Canonical source:** 512×512 PNG, used for cryptographic derivation.
+- **Photographic identity:** Deterministically encoded JPEG, embedded in the OpenPGP certificate.
 
 This preserves compatibility with existing implementations.
 
@@ -226,11 +226,11 @@ The output is still a normal OpenPGP ECDSA key.
 
 **OpenPGP serialization layer**
 
-* Standard ECDSA public-key packet.  
-* Standard secret-key packet.  
-* Photographic user attribute containing JPEG.  
-* Self-certification signature.  
-* Signed notation containing the canonical PNG digest and VKP algorithm version.
+- Standard ECDSA public-key packet.
+- Standard secret-key packet.
+- Photographic user attribute containing JPEG.
+- Self-certification signature.
+- Signed notation containing the canonical PNG digest and VKP algorithm version.
 
 **Verification**
 
@@ -268,12 +268,11 @@ Build VKP as a **profile for generating OpenPGP certificates**, not a replacemen
 
 The first version could require:
 
-* 512×512 PNG source image.  
-* Standard P-256 keypair.  
-* Image-dependent private-key derivation.  
-* Standard OpenPGP photographic user ID.  
-* Signed VKP metadata containing the original image digest.  
-* Fully standard OpenPGP serialization.
+- 512×512 PNG source image.
+- Standard P-256 keypair.
+- Image-dependent private-key derivation.
+- Standard OpenPGP photographic user ID.
+- Signed VKP metadata containing the original image digest.
+- Fully standard OpenPGP serialization.
 
 That gives you backward compatibility without modifying existing PGP implementations.
-

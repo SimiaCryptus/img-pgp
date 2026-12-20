@@ -25,6 +25,7 @@ Visual Key Protocol makes the image a **mandatory mathematical ingredient** of t
 Open [img-pgp.cognotik.com](https://img-pgp.cognotik.com/) to use all four workspaces offline in your browser:
 
 ### 1. Create Identity
+
 - **Drop any image** (PNG, JPEG, or WebP) or click **Generate Synthetic 512×512 PNG** to try it immediately.
 - Exact 512×512 PNGs are used verbatim; any other size opens the interactive **512×512 square crop & zoom tool** so you can frame your portrait or emblem cleanly.
 - Enter your **OpenPGP User ID** (for example, `Alice Example <alice@example.com>`) and an optional **passphrase** (protected with standard OpenPGP AES-256 S2K encryption).
@@ -35,16 +36,19 @@ Open [img-pgp.cognotik.com](https://img-pgp.cognotik.com/) to use all four works
   - **Self-Contained Bundle (`.vkp`)** — packages the lossless PNG and public certificate into one tamper-evident file.
 
 ### 2. Verify & Inspect
+
 - Drop a **`.vkp` bundle** or an **OpenPGP `.asc` / `.pgp` certificate** (with an optional lossless 512×512 PNG).
 - VKP reports two transparent verification levels so you always know exactly what was proven:
   - **Tier 1 (Full 512×512 PNG Verified)**: Every pixel of the lossless PNG was re-hashed, matched against the signed notation, checked against the elliptic-curve derivation equation, and confirmed against all OpenPGP self-signatures.
   - **Tier 2 (Certificate Verified — PNG Not Supplied)**: The OpenPGP self-signatures, embedded JPEG preview, and elliptic-curve key-binding math all check out, while clearly noting that the original lossless PNG was not provided.
 
 ### 3. Sign & Verify Messages
+
 - Sign text as an **OpenPGP Cleartext Signed Message** or a **Detached Signature** using your newly generated identity or any imported VKP secret key.
 - Verify signed messages against a `.vkp` bundle or public `.asc` certificate and see the signer's verified visual identity image right alongside the signature status.
 
 ### 4. Protocol & Math Explorer
+
 - Click **Run 1-Bit Pixel Flip Demo** to watch the cryptographic avalanche effect live: two visually indistinguishable 512×512 images that differ by a single least-significant color bit in pixel `(0, 0)` produce completely different digests, tweaks, public keys, and OpenPGP fingerprints.
 
 ---

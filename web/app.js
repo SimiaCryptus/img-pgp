@@ -1,9 +1,5 @@
 import { VkpWasm } from './wasm-bridge.js';
-import {
-  inspectPngHeader,
-  loadImageFromBlob,
-  renderCropToCanvas,
-} from './image-prep.js';
+import { inspectPngHeader, loadImageFromBlob, renderCropToCanvas } from './image-prep.js';
 import { themes, applyTheme } from './theme-manifest.js';
 import {
   LOG_LEVELS,
@@ -512,7 +508,8 @@ async function init() {
 
   function doSign(cleartext) {
     try {
-      if (!signSecBytes) throw new Error('Load a secret key or click "Use Current Identity Secret Key"');
+      if (!signSecBytes)
+        throw new Error('Load a secret key or click "Use Current Identity Secret Key"');
       const sig = wasm.sign({
         secretCertBytes: signSecBytes,
         passphrase: $('sign-pass').value,
@@ -598,8 +595,18 @@ async function init() {
       rgbaFlipped[0] ^= 0x01;
       const png2 = wasm.canonicalizeRgba(rgbaFlipped);
 
-      const id1 = wasm.keygen({ pngBytes: png1, userId: 'Avalanche Demo', seedBytes: seed, timestamp: ts });
-      const id2 = wasm.keygen({ pngBytes: png2, userId: 'Avalanche Demo', seedBytes: seed, timestamp: ts });
+      const id1 = wasm.keygen({
+        pngBytes: png1,
+        userId: 'Avalanche Demo',
+        seedBytes: seed,
+        timestamp: ts,
+      });
+      const id2 = wasm.keygen({
+        pngBytes: png2,
+        userId: 'Avalanche Demo',
+        seedBytes: seed,
+        timestamp: ts,
+      });
 
       const out = $('avalanche-output');
       out.classList.remove('hidden');

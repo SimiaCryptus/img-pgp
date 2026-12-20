@@ -5,20 +5,22 @@
 **Visual Key Protocol (VKP)** (`img-pgp`) binds an asymmetric cryptographic identity to an immutable **512×512 PNG image** as a mandatory mathematical input to key derivation—not merely as optional profile metadata—while remaining **100% backward-compatible with standard OpenPGP** (`gpg`, Sequoia, OpenPGP.js).
 
 Rather than inventing an incompatible replacement for PGP, VKP v1.0 is implemented as:
+
 1. A **deterministic cryptographic key-derivation profile** that binds a canonical 512×512 RGBA pixel buffer into a NIST P-256 ECDSA keypair using a Taproot-style key-committed tweak.
 2. An **OpenPGP v4 certificate & signature codec** that exports standard ECDSA P-256 public/secret keys carrying an embedded deterministic JPEG photographic User Attribute (Tag 17) and signed VKP Notation Data subpackets (Tag 20).
 3. A **canonical binary `.vkp` bundle format** for lossless, self-contained distribution of the exact 512×512 PNG alongside the derived public key material.
 
 ### Target Deliverables (`arch`)
+
 Following the workspace conventions established in sibling tools (such as `Tools/tools/entropy-codec/`), the project is structured as a single Cargo workspace plus a zero-bundler static web app:
 
-| Component | Target | Purpose |
-| :--- | :--- | :--- |
+| Component      | Target                                                                        | Purpose                                                                                                  |
+| :------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- |
 | **`vkp-core`** | Rust library (`#![no_std]` + `alloc` core; `std` feature for PNG/JPEG codecs) | Cryptographic derivation, canonical image hashing, OpenPGP v4 packet codec, `.vkp` bundles, verification |
-| **`vkp-cli`** | Native Rust CLI binary (`img-pgp`) | Keygen, verification, inspection, signing, bundle packing/unpacking, test-vector generation |
-| **`vkp-ffi`** | C-ABI linkable library (`cdylib` + `staticlib` + `vkp.h`) | Embeddable C/C++/Python/Go bindings with caller-safe buffer APIs and `cbindgen` header |
-| **`vkp-wasm`** | Zero-dependency `wasm32-unknown-unknown` `cdylib` (`web/vkp.wasm`) | Direct linear-memory WASM module (no `wasm-bindgen` or JS bundler required) |
-| **`web/`** | Static ES6 + HTML5 UI | Offline-capable browser studio for creating, inspecting, verifying, and signing with VKP identities |
+| **`vkp-cli`**  | Native Rust CLI binary (`img-pgp`)                                            | Keygen, verification, inspection, signing, bundle packing/unpacking, test-vector generation              |
+| **`vkp-ffi`**  | C-ABI linkable library (`cdylib` + `staticlib` + `vkp.h`)                     | Embeddable C/C++/Python/Go bindings with caller-safe buffer APIs and `cbindgen` header                   |
+| **`vkp-wasm`** | Zero-dependency `wasm32-unknown-unknown` `cdylib` (`web/vkp.wasm`)            | Direct linear-memory WASM module (no `wasm-bindgen` or JS bundler required)                              |
+| **`web/`**     | Static ES6 + HTML5 UI                                                         | Offline-capable browser studio for creating, inspecting, verifying, and signing with VKP identities      |
 
 ---
 
@@ -28,26 +30,26 @@ This section resolves all outstanding specification decisions from `idea.md` and
 
 ### 2.1 Cryptographic Suite (`vkp-v1-p256-sha256`)
 
-| Parameter | Specification |
-| :--- | :--- |
-| **Suite ID** | String: `"p256-sha256"` / Binary enum: `0x01` |
-| **Elliptic Curve** | **NIST P-256 (`secp256r1`)**, prime order $n$, standard generator $G$ |
-| **Curve OID** | ASN.1 `1.2.840.10045.3.1.7`; OpenPGP wire octets (8 bytes): `2A 86 48 CE 3D 03 01 07` |
-| **Hash Function** | **SHA-256** (OpenPGP Hash Algorithm ID `8`) |
-| **Signature Scheme** | **ECDSA over P-256 with SHA-256** (OpenPGP Public-Key Algorithm ID `19`) using **RFC 6979** deterministic nonces |
-| **Hash-to-Scalar** | **RFC 9380 `expand_message_xmd` with SHA-256**, $L = 48$ bytes, reduced modulo $n$ (eliminates modular bias to $< 2^{-128}$) |
-| **Point Encoding (VKP)** | SEC1 **compressed** (33 bytes: `0x02`/`0x03 || X`) for derivations, notations, and `.vkp` bundles |
-| **Point Encoding (OpenPGP)** | SEC1 **uncompressed** (65 bytes: `0x04 || X || Y`) wrapped as an OpenPGP MPI (`0x02 0x03 0x04 || X || Y`) for universal GnuPG compatibility |
+| Parameter                    | Specification                                                                                                                |
+| :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| **Suite ID**                 | String: `"p256-sha256"` / Binary enum: `0x01`                                                                                |
+| **Elliptic Curve**           | **NIST P-256 (`secp256r1`)**, prime order $n$, standard generator $G$                                                        |
+| **Curve OID**                | ASN.1 `1.2.840.10045.3.1.7`; OpenPGP wire octets (8 bytes): `2A 86 48 CE 3D 03 01 07`                                        |
+| **Hash Function**            | **SHA-256** (OpenPGP Hash Algorithm ID `8`)                                                                                  |
+| **Signature Scheme**         | **ECDSA over P-256 with SHA-256** (OpenPGP Public-Key Algorithm ID `19`) using **RFC 6979** deterministic nonces             |
+| **Hash-to-Scalar**           | **RFC 9380 `expand_message_xmd` with SHA-256**, $L = 48$ bytes, reduced modulo $n$ (eliminates modular bias to $< 2^{-128}$) |
+| **Point Encoding (VKP)**     | SEC1 **compressed** (33 bytes: `0x02`/`0x03                                                                                  |     | X`) for derivations, notations, and `.vkp` bundles |
+| **Point Encoding (OpenPGP)** | SEC1 **uncompressed** (65 bytes: `0x04                                                                                       |     | X                                                  |     | Y`) wrapped as an OpenPGP MPI (`0x02 0x03 0x04 |     | X   |     | Y`) for universal GnuPG compatibility |
 
 > **Why NIST P-256 instead of Ed25519?**
-> OpenPGP Ed25519 keys store a 32-byte *seed* that is expanded via SHA-512 and clamped before scalar multiplication (RFC 8032), so additive scalar tweaking ($k = s + t \bmod n$) cannot produce a standard Ed25519 seed. ECDSA P-256 private keys are raw scalars in $[1, n-1]$, making additive tweaking directly compatible with standard OpenPGP secret-key packets and GnuPG.
+> OpenPGP Ed25519 keys store a 32-byte _seed_ that is expanded via SHA-512 and clamped before scalar multiplication (RFC 8032), so additive scalar tweaking ($k = s + t \bmod n$) cannot produce a standard Ed25519 seed. ECDSA P-256 private keys are raw scalars in $[1, n-1]$, making additive tweaking directly compatible with standard OpenPGP secret-key packets and GnuPG.
 
 ### 2.2 Image Canonicalization & Hashing
 
 A valid VKP source image MUST satisfy all of the following rules:
 
 1. **Container**: Valid PNG (RFC 2083) starting with signature `89 50 4E 47 0D 0A 1A 0A`.
-2. **Dimensions**: `IHDR` width MUST equal `512` and height MUST equal `512`. Implementations MUST check dimensions from `IHDR` *before* allocating pixel buffers and reject non-512×512 images rather than silently resizing during verification.
+2. **Dimensions**: `IHDR` width MUST equal `512` and height MUST equal `512`. Implementations MUST check dimensions from `IHDR` _before_ allocating pixel buffers and reject non-512×512 images rather than silently resizing during verification.
 3. **Deterministic Pixel Decoding**:
    - Supported PNG color types: Grayscale (0), Truecolor (2), Indexed-color (3), Grayscale+Alpha (4), Truecolor+Alpha (6), across standard bit depths (1, 2, 4, 8, 16) and non-interlaced or Adam7-interlaced encoding.
    - Normalize deterministically to **8-bit straight (non-premultiplied) RGBA**:
@@ -62,14 +64,16 @@ A valid VKP source image MUST satisfy all of the following rules:
    where `"VKP-v1-image"` is the 12-byte ASCII prefix (`56 4B 50 2D 76 31 2D 69 6D 61 67 65`).
 
 #### Deterministic JPEG Conversion for OpenPGP Photo Attribute
+
 OpenPGP User Attribute packets (Tag 17, Subpacket Type 1) standardize JPEG (`0x01`) for photographic identities. To generate the embedded OpenPGP photo deterministically from the canonical 512×512 RGBA buffer:
+
 1. Flatten alpha onto opaque white (`#FFFFFF`) using exact integer arithmetic per channel:
    $$c_{\text{rgb}} = \left\lfloor \frac{c \cdot \alpha + 255 \cdot (255 - \alpha) + 127}{255} \right\rfloor$$
 2. Encode as baseline JFIF JPEG (`4:2:0` chroma subsampling, quality `85`, no EXIF/COM/ICC markers) using pure-Rust `jpeg-encoder`.
 
 ### 2.3 Key Derivation & Fixing the Retroactive-Tweak Flaw
 
-`idea.md` §5 identified a critical flaw in naive additive tweaking ($P = Q + hG$ where $h = H(I)$): given *any* pre-existing public key $P$ and *any* arbitrary image $I'$, an attacker can retroactively compute $Q' = P - h'G$ and satisfy $P = Q' + h'G$ without ever having generated the key from $I'$.
+`idea.md` §5 identified a critical flaw in naive additive tweaking ($P = Q + hG$ where $h = H(I)$): given _any_ pre-existing public key $P$ and _any_ arbitrary image $I'$, an attacker can retroactively compute $Q' = P - h'G$ and satisfy $P = Q' + h'G$ without ever having generated the key from $I'$.
 
 **VKP v1.0 resolves this using a Taproot-style key-committed tweak (analogous to BIP-341):**
 
@@ -91,7 +95,8 @@ OpenPGP User Attribute packets (Tag 17, Subpacket Type 1) standardize JPEG (`0x0
    - Zeroize $s$ immediately after deriving $k$ (only $k$ is needed for signing; $Q$ is public).
 
 #### Why This Prevents Retroactive Image Substitution
-Because $\text{enc}(Q)$ is hashed *inside* $t = \text{HashToScalar}(\text{enc}(Q) \parallel H_{\text{img}})$, an attacker who already holds $(k, P)$ and wants to substitute a new image $I'$ must find a curve point $Q'$ satisfying:
+
+Because $\text{enc}(Q)$ is hashed _inside_ $t = \text{HashToScalar}(\text{enc}(Q) \parallel H_{\text{img}})$, an attacker who already holds $(k, P)$ and wants to substitute a new image $I'$ must find a curve point $Q'$ satisfying:
 $$Q' + \text{HashToScalar}(\text{enc}(Q') \parallel H_{\text{img}}') \cdot G = P$$
 In the Random Oracle Model, this is computationally infeasible (equivalent to solving a discrete-log / random-oracle fixed-point problem). Furthermore, signing the OpenPGP self-certification with $P$ proves knowledge of $k = s + t$, which in the Algebraic Group Model implies knowledge of the base secret $s$ at the time $Q$ was committed to $H_{\text{img}}$.
 
@@ -99,23 +104,24 @@ In the Random Oracle Model, this is computationally infeasible (equivalent to so
 
 VKP verification is explicitly divided into two transparent tiers so users and applications always know exactly what was verified:
 
-| Tier | Required Inputs | Cryptographic Checks Performed |
-| :--- | :--- | :--- |
-| **Tier 1: Full Structural Verification** | `.vkp` bundle **OR** (OpenPGP cert + original 512×512 PNG) | 1. Strict 512×512 PNG decode & canonical RGBA hash $\to H_{\text{img}}$<br>2. Confirm $H_{\text{img}}$ matches signed `vkp-image-sha256` notation<br>3. Validate $Q, P \in E(\mathbb{F}_p) \setminus \{\mathcal{O}\}$<br>4. Recompute $t = \text{HashToScalar}(\text{enc}(Q) \parallel H_{\text{img}})$ and verify $P = Q + tG$<br>5. Verify OpenPGP v4 self-certification signatures over User ID, User Attribute (JPEG), and VKP notations using $P$ |
-| **Tier 2: Certificate-Only Verification** | OpenPGP public cert (`.asc` / `.pgp`) only | Performs checks 3, 4, and 5 using the signed `vkp-image-sha256` notation, extracts & displays the embedded JPEG photo, and clearly reports `png_verified = false` (lossless PNG source not supplied) |
+| Tier                                      | Required Inputs                                            | Cryptographic Checks Performed                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| :---------------------------------------- | :--------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tier 1: Full Structural Verification**  | `.vkp` bundle **OR** (OpenPGP cert + original 512×512 PNG) | 1. Strict 512×512 PNG decode & canonical RGBA hash $\to H_{\text{img}}$<br>2. Confirm $H_{\text{img}}$ matches signed `vkp-image-sha256` notation<br>3. Validate $Q, P \in E(\mathbb{F}_p) \setminus \{\mathcal{O}\}$<br>4. Recompute $t = \text{HashToScalar}(\text{enc}(Q) \parallel H_{\text{img}})$ and verify $P = Q + tG$<br>5. Verify OpenPGP v4 self-certification signatures over User ID, User Attribute (JPEG), and VKP notations using $P$ |
+| **Tier 2: Certificate-Only Verification** | OpenPGP public cert (`.asc` / `.pgp`) only                 | Performs checks 3, 4, and 5 using the signed `vkp-image-sha256` notation, extracts & displays the embedded JPEG photo, and clearly reports `png_verified = false` (lossless PNG source not supplied)                                                                                                                                                                                                                                                   |
 
 ### 2.5 OpenPGP v4 Compatibility Profile (RFC 4880 / RFC 6637 / RFC 9580)
 
 VKP v1.0 emits **OpenPGP Version 4** packets for maximum interoperability with GnuPG 2.4+, Sequoia, and OpenPGP.js.
 
 #### Certificate Packet Sequence
+
 1. **Primary Key Packet** — Tag `6` (Public-Key) or Tag `5` (Secret-Key):
    - Version: `0x04`
    - Creation Time: `u32` big-endian Unix timestamp (explicitly passed by caller for determinism)
    - Public-Key Algorithm: `19` (`0x13`, ECDSA)
    - Curve OID length: `0x08`, Curve OID: `2A 86 48 CE 3D 03 01 07`
    - Public Point MPI: 2-byte bit length `0x02 0x03` (515 bits) + 65-byte SEC1 uncompressed point `0x04 || X || Y`
-   - *(Secret-Key Tag `5` only)*:
+   - _(Secret-Key Tag `5` only)_:
      - **Unencrypted mode** (when no passphrase): S2K usage `0x00` + MPI of scalar $k$ + 2-octet arithmetic checksum (`sum mod 65536`).
      - **Passphrase-protected mode** (default when passphrase provided): S2K usage `0xFE` + Cipher `0x09` (AES-256) + S2K Type `0x03` (Iterated & Salted) + Hash `0x08` (SHA-256) + 8-byte random salt + 1-byte coded iteration count (e.g., `0xE0` = 16,777,216 bytes) + 16-byte random IV + AES-256-CFB ciphertext of `(MPI(k) || SHA-1(MPI(k)))`.
    - **V4 Fingerprint**: `SHA-1(0x99 || u16_be(pubkey_body_len) || pubkey_body)` (20 bytes; Key ID = last 8 bytes).
@@ -151,6 +157,7 @@ VKP v1.0 emits **OpenPGP Version 4** packets for maximum interoperability with G
    - **Hash Input**: `0x99 || u16_be(pk_len) || pk_body || 0xD1 || u32_be(uat_len) || uat_body || sig_hashed_portion || 0x04 || 0xFF || u32_be(sig_hashed_len)`.
 
 #### ASCII Armor & Message Signatures
+
 - Standard RFC 4880 Base64 (64-char line wrapping) + CRC-24 (`=xxxx`) framing for:
   - `PGP PUBLIC KEY BLOCK`
   - `PGP PRIVATE KEY BLOCK`
@@ -161,20 +168,20 @@ VKP v1.0 emits **OpenPGP Version 4** packets for maximum interoperability with G
 
 For lossless offline verification without sending two separate files (`.asc` + `.png`), VKP defines a compact, self-contained binary bundle (`.vkp`):
 
-| Offset / Field | Size | Encoding | Description |
-| :--- | :--- | :--- | :--- |
-| `magic` | 4 bytes | `56 4B 50 00` | ASCII `"VKP\0"` |
-| `version` | 1 byte | `u8` | `0x01` |
-| `suite_id` | 1 byte | `u8` | `0x01` (`vkp-v1-p256-sha256`) |
-| `flags` | 2 bytes | `u16` BE | Bit 0 (`0x0001`): `HAS_OPENPGP_CERT` |
-| `base_public_key` | 33 bytes | SEC1 compressed | Point $Q$ |
-| `public_key` | 33 bytes | SEC1 compressed | Derived point $P = Q + tG$ |
-| `image_sha256` | 32 bytes | Raw bytes | $H_{\text{img}}$ |
-| `png_len` | 4 bytes | `u32` BE | Byte length of canonical 512×512 PNG (max 16 MiB) |
-| `png_bytes` | `png_len` | Raw PNG | Lossless 512×512 PNG file |
-| `cert_len` | 4 bytes | `u32` BE | Byte length of binary OpenPGP public cert (0 if unset) |
-| `cert_bytes` | `cert_len` | OpenPGP packets | Optional binary OpenPGP public certificate |
-| `integrity_sha256` | 32 bytes | Raw bytes | SHA-256 over all preceding bytes in the bundle |
+| Offset / Field     | Size       | Encoding        | Description                                            |
+| :----------------- | :--------- | :-------------- | :----------------------------------------------------- |
+| `magic`            | 4 bytes    | `56 4B 50 00`   | ASCII `"VKP\0"`                                        |
+| `version`          | 1 byte     | `u8`            | `0x01`                                                 |
+| `suite_id`         | 1 byte     | `u8`            | `0x01` (`vkp-v1-p256-sha256`)                          |
+| `flags`            | 2 bytes    | `u16` BE        | Bit 0 (`0x0001`): `HAS_OPENPGP_CERT`                   |
+| `base_public_key`  | 33 bytes   | SEC1 compressed | Point $Q$                                              |
+| `public_key`       | 33 bytes   | SEC1 compressed | Derived point $P = Q + tG$                             |
+| `image_sha256`     | 32 bytes   | Raw bytes       | $H_{\text{img}}$                                       |
+| `png_len`          | 4 bytes    | `u32` BE        | Byte length of canonical 512×512 PNG (max 16 MiB)      |
+| `png_bytes`        | `png_len`  | Raw PNG         | Lossless 512×512 PNG file                              |
+| `cert_len`         | 4 bytes    | `u32` BE        | Byte length of binary OpenPGP public cert (0 if unset) |
+| `cert_bytes`       | `cert_len` | OpenPGP packets | Optional binary OpenPGP public certificate             |
+| `integrity_sha256` | 32 bytes   | Raw bytes       | SHA-256 over all preceding bytes in the bundle         |
 
 ---
 
@@ -228,9 +235,10 @@ Tools/tools/img-pgp/
 ```
 
 ### Pure-Rust Dependency Selection (Zero C Dependencies, WASM-Safe)
+
 - **Elliptic Curve & Hashing**: `p256` (with `ecdsa`, `arithmetic`, `pkcs8` disabled to keep minimal), `sha2`, `sha1` (for OpenPGP v4 fingerprint & S2K `0xFE` check), `zeroize` (with `derive`).
 - **Symmetric Crypto (S2K)**: `aes`, `cfb-mode`.
-- **Image Codecs** *(gated behind `image-codecs` feature, enabled by default on native & `wasm32-unknown-unknown`)*: `png` (pure-Rust PNG decoder/encoder), `jpeg-encoder` (pure-Rust deterministic JFIF encoder).
+- **Image Codecs** _(gated behind `image-codecs` feature, enabled by default on native & `wasm32-unknown-unknown`)_: `png` (pure-Rust PNG decoder/encoder), `jpeg-encoder` (pure-Rust deterministic JFIF encoder).
 - **Encoding & CLI**: `base64`, `hex`, `serde` + `serde_json` (for CLI `--json` and WASM structured responses), `clap` (CLI only), `getrandom` (CLI/FFI only; WASM receives entropy from JS `crypto.getRandomValues`).
 - **Why hand-roll the minimal OpenPGP v4 packet layer?** A focused RFC 4880/6637 codec for ECDSA P-256 + User ID + User Attribute + Signature + S2K + Armor is ~700–900 lines of clean, auditable, `#![no_std]`-compatible Rust. Compared to pulling in a full general-purpose OpenPGP crate, this avoids megabytes of unused RSA/DSA/ElGamal/compression dependencies, keeps `web/vkp.wasm` small (~200–300 KB), and guarantees deterministic packet output for test vectors.
 
@@ -241,6 +249,7 @@ Tools/tools/img-pgp/
 ### 4.1 `vkp-core`
 
 #### `crypto.rs`
+
 - `VkpSeed([u8; 32])` (`ZeroizeOnDrop`): input entropy for deterministic key derivation (via RFC 9380 `expand_message_xmd` with DST `"VKP-v1-seed-P256_XMD:SHA-256"` to guarantee a uniform non-zero scalar $s \in [1, n-1]$).
 - `expand_message_xmd_sha256(msg: &[u8], dst: &[u8], len: usize) -> Vec<u8>`: exact RFC 9380 §5.3.1 implementation, verified against RFC 9380 Appendix K test vectors.
 - `hash_to_scalar(dst: &[u8], msg: &[u8]) -> Scalar`: runs `expand_message_xmd_sha256(msg, dst, 48)` and reduces 48-byte big-endian integer modulo $n$.
@@ -251,6 +260,7 @@ Tools/tools/img-pgp/
 - `ecdsa_sign_digest` / `ecdsa_verify_digest`: RFC 6979 deterministic ECDSA over P-256 returning `(r: [u8; 32], s: [u8; 32])` with low-S normalization where appropriate.
 
 #### `image.rs`
+
 - `CANONICAL_WIDTH: u32 = 512`, `CANONICAL_HEIGHT: u32 = 512`, `CANONICAL_RGBA_LEN: usize = 1_048_576`.
 - `MAX_PNG_BYTES: usize = 16 * 1024 * 1024` (hard cap against decompression bombs).
 - `decode_canonical_png(png_bytes: &[u8]) -> Result<Vec<u8>, VkpError>`:
@@ -262,6 +272,7 @@ Tools/tools/img-pgp/
 - `reencode_canonical_png(rgba: &[u8]) -> Result<Vec<u8>, VkpError>`: writes a clean, metadata-free 512×512 8-bit RGBA PNG (used by `img-pgp canonicalize` and the browser cropper).
 
 #### `openpgp/` & `verify.rs`
+
 - `generate_certificate(params: CertParams) -> Result<GeneratedIdentity, VkpError>`:
   - Takes `png_bytes`, `user_id`, `seed`, `created_at: u32`, optional `passphrase` (+ optional S2K salt/IV for deterministic tests).
   - Returns public armored `.asc`, secret armored `.asc`, binary public cert, `.vkp` bundle bytes, fingerprint hex, `Q` hex, `P` hex, `H_img` hex, and embedded JPEG bytes.
@@ -276,16 +287,16 @@ Tools/tools/img-pgp/
 
 Binary name: `img-pgp`. Supports human-readable output by default and `--json` for scripting.
 
-| Subcommand | Description & Key Flags |
-| :--- | :--- |
-| `img-pgp keygen` | Generate a VKP identity from a 512×512 PNG.<br>`--image <file.png> --user-id "Name <email>" [--passphrase-env VAR \| --no-passphrase] [--out-pub pub.asc] [--out-sec sec.asc] [--out-bundle id.vkp] [--seed-hex <64hex>] [--timestamp <u32>]` |
-| `img-pgp verify` | Verify an OpenPGP certificate (with optional PNG for Tier 1) or a `.vkp` bundle.<br>`--cert <pub.asc> [--image <file.png>]` or `--bundle <id.vkp>` `[--json]` |
-| `img-pgp inspect` | Print fingerprint, Key ID, User ID, VKP notations ($Q$, $P$, $H_{\text{img}}$), and extract embedded JPEG (`--extract-jpeg out.jpg`) or PNG from `.vkp` (`--extract-png out.png`). |
-| `img-pgp sign` | Sign a file or stdin with a VKP secret key.<br>`--sec <sec.asc> [--passphrase-env VAR] [--cleartext \| --detach] [input] [-o output.asc]` |
-| `img-pgp verify-sig` | Verify a detached or cleartext OpenPGP signature against a VKP public key or `.vkp` bundle (optionally enforcing Tier 1 image verification).<br>`--cert <pub.asc> [--image <file.png>] --sig <msg.asc> [input]` |
-| `img-pgp bundle` / `unbundle` | Pack `(pub.asc + 512×512 PNG)` into `.vkp` (verifying consistency first) or unpack `.vkp` into `.asc` + `.png`. |
-| `img-pgp canonicalize` | Strip metadata and normalize a 512×512 PNG into a minimal 8-bit RGBA PNG, printing its canonical `H_img` digest. |
-| `img-pgp vectors` | Emit or verify the canonical VKP v1.0 deterministic test vectors. |
+| Subcommand                    | Description & Key Flags                                                                                                                                                                                                                       |
+| :---------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `img-pgp keygen`              | Generate a VKP identity from a 512×512 PNG.<br>`--image <file.png> --user-id "Name <email>" [--passphrase-env VAR \| --no-passphrase] [--out-pub pub.asc] [--out-sec sec.asc] [--out-bundle id.vkp] [--seed-hex <64hex>] [--timestamp <u32>]` |
+| `img-pgp verify`              | Verify an OpenPGP certificate (with optional PNG for Tier 1) or a `.vkp` bundle.<br>`--cert <pub.asc> [--image <file.png>]` or `--bundle <id.vkp>` `[--json]`                                                                                 |
+| `img-pgp inspect`             | Print fingerprint, Key ID, User ID, VKP notations ($Q$, $P$, $H_{\text{img}}$), and extract embedded JPEG (`--extract-jpeg out.jpg`) or PNG from `.vkp` (`--extract-png out.png`).                                                            |
+| `img-pgp sign`                | Sign a file or stdin with a VKP secret key.<br>`--sec <sec.asc> [--passphrase-env VAR] [--cleartext \| --detach] [input] [-o output.asc]`                                                                                                     |
+| `img-pgp verify-sig`          | Verify a detached or cleartext OpenPGP signature against a VKP public key or `.vkp` bundle (optionally enforcing Tier 1 image verification).<br>`--cert <pub.asc> [--image <file.png>] --sig <msg.asc> [input]`                               |
+| `img-pgp bundle` / `unbundle` | Pack `(pub.asc + 512×512 PNG)` into `.vkp` (verifying consistency first) or unpack `.vkp` into `.asc` + `.png`.                                                                                                                               |
+| `img-pgp canonicalize`        | Strip metadata and normalize a 512×512 PNG into a minimal 8-bit RGBA PNG, printing its canonical `H_img` digest.                                                                                                                              |
+| `img-pgp vectors`             | Emit or verify the canonical VKP v1.0 deterministic test vectors.                                                                                                                                                                             |
 
 ---
 
@@ -311,6 +322,7 @@ Binary name: `img-pgp`. Supports human-readable output by default and `--json` f
 ### 4.4 `vkp-wasm` (Zero-Dependency WebAssembly)
 
 Follows the exact zero-bundler pattern used by `entropy-codec-wasm`:
+
 - Compiled via `cargo build --release --target wasm32-unknown-unknown -p vkp-wasm` and copied to `web/vkp.wasm` by `web/build-wasm.sh`.
 - **No `wasm-bindgen`**, **no JS glue build step**: `web/wasm-bridge.js` loads `vkp.wasm` directly with `WebAssembly.instantiateStreaming` (with `arrayBuffer` fallback).
 - **Linear Memory ABI**:
@@ -375,6 +387,7 @@ A self-contained, offline-capable, zero-dependency ES6 web application (compatib
 ## 6. Phased Implementation Roadmap
 
 ### Phase 1: Workspace Scaffolding, Crypto & Image Canonicalization
+
 - Initialize Cargo workspace (`vkp-core`, `vkp-cli`, `vkp-ffi`, `vkp-wasm`) in `Tools/tools/img-pgp/`.
 - Implement RFC 9380 `expand_message_xmd` (SHA-256) and verify against RFC 9380 Appendix K vectors.
 - Implement P-256 Taproot-style key derivation (`derive_keypair`, `verify_derivation`) and RFC 6979 ECDSA sign/verify.
@@ -382,6 +395,7 @@ A self-contained, offline-capable, zero-dependency ES6 web application (compatib
 - Unit & `proptest` tests: 1-bit pixel flip avalanche, metadata-stripping invariance (re-saving PNG with different compression/EXIF yields identical `H_img`), non-512×512 rejection.
 
 ### Phase 2: OpenPGP v4 Codec, `.vkp` Bundles & GnuPG Interoperability
+
 - Implement OpenPGP v4 packet framing, MPI encoding, CRC-24 ASCII armor, and v4 fingerprint computation.
 - Implement S2K Type 3 (Iterated & Salted SHA-256) + AES-256-CFB + SHA-1 integrity check for passphrase-protected secret keys.
 - Implement User ID (Tag 13), Photographic User Attribute (Tag 17), VKP Notation Data (Type 20), and self-certification signatures (Type `0x13`).
@@ -394,20 +408,24 @@ A self-contained, offline-capable, zero-dependency ES6 web application (compatib
 - Freeze and commit deterministic test vectors in `test-vectors/`.
 
 ### Phase 3: Rust CLI (`vkp-cli` / `img-pgp`)
+
 - Build `img-pgp` CLI with `clap` implementing `keygen`, `verify`, `inspect`, `sign`, `verify-sig`, `bundle`, `unbundle`, `canonicalize`, and `vectors`.
 - Add integration tests covering stdin/stdout piping, `--json` output schema, passphrase env handling, and error exit codes.
 
 ### Phase 4: C-ABI Library (`vkp-ffi`)
+
 - Implement `vkp-ffi` (`cdylib` + `staticlib`) with panic-safe `extern "C"` wrappers and `vkp_buffer_free` / `vkp_buffer_free_secret`.
 - Configure `cbindgen.toml` and generate `include/vkp.h`.
 - Write and run `tests/c_smoke.c` compiling against `vkp.h` and `libvkp.a` / `libvkp.so` to verify keygen, Tier 1 & Tier 2 verification, and detached sign/verify from C.
 
 ### Phase 5: Zero-Dependency WASM Build (`vkp-wasm`)
+
 - Implement `vkp-wasm` linear-memory exports and `web/build-wasm.sh`.
 - Verify `cargo build --release --target wasm32-unknown-unknown -p vkp-wasm` produces a clean, self-contained `web/vkp.wasm` under the size budget (< 400 KB raw).
 - Implement `web/wasm-bridge.js` and verify all WASM exports against the Phase 2 test vectors in Node.js / browser.
 
 ### Phase 6: Static ES6 + HTML5 UI & Catalog Integration
+
 - Build `web/index.html`, `web/styles.css`, `web/app.js`, and `web/image-prep.js` covering all 4 studio tabs (Create Identity, Verify & Inspect, Sign & Verify, Protocol Explorer).
 - Add `Tools/tools/img-pgp/entry.json` and `logo.svg` matching the `Tools/` catalog conventions.
 - Run workspace lint/format checks (`cargo clippy`, `cargo test`, `eslint`, `stylelint`, `htmlhint`, `prettier`) and browser E2E verification.
@@ -416,14 +434,14 @@ A self-contained, offline-capable, zero-dependency ES6 web application (compatib
 
 ## 7. Verification & Quality Matrix
 
-| Layer | Verification Method | Target Criteria |
-| :--- | :--- | :--- |
-| **Crypto & Canonicalization** | `cargo test` + `proptest` + RFC 9380 vectors | 100% deterministic derivation; 1-bit pixel flip alters $H_{\text{img}}$, $t$, $P$; PNG metadata invariance |
-| **OpenPGP Interop** | `scripts/test-gpg-interop.sh` against GnuPG 2.4+ | `gpg --import` (pub & sec), `--list-packets`, and bidirectional `--verify` pass cleanly |
-| **CLI** | Rust integration tests (`assert_cmd`) | All subcommands, exit codes, and `--json` outputs verified |
-| **C FFI** | `cc tests/c_smoke.c` linked to `libvkp` | Clean compilation with `-Wall -Wextra -Werror`, zero leaks, round-trip pass |
-| **WASM** | `wasm32-unknown-unknown` release build + Node/browser test | Zero external JS dependencies; matches native test vectors byte-for-byte |
-| **Web UI** | Static server + lint (`eslint`/`stylelint`/`htmlhint`) + browser walkthrough | Full Create $\to$ Verify $\to$ Sign $\to$ Verify flow works offline |
+| Layer                         | Verification Method                                                          | Target Criteria                                                                                            |
+| :---------------------------- | :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **Crypto & Canonicalization** | `cargo test` + `proptest` + RFC 9380 vectors                                 | 100% deterministic derivation; 1-bit pixel flip alters $H_{\text{img}}$, $t$, $P$; PNG metadata invariance |
+| **OpenPGP Interop**           | `scripts/test-gpg-interop.sh` against GnuPG 2.4+                             | `gpg --import` (pub & sec), `--list-packets`, and bidirectional `--verify` pass cleanly                    |
+| **CLI**                       | Rust integration tests (`assert_cmd`)                                        | All subcommands, exit codes, and `--json` outputs verified                                                 |
+| **C FFI**                     | `cc tests/c_smoke.c` linked to `libvkp`                                      | Clean compilation with `-Wall -Wextra -Werror`, zero leaks, round-trip pass                                |
+| **WASM**                      | `wasm32-unknown-unknown` release build + Node/browser test                   | Zero external JS dependencies; matches native test vectors byte-for-byte                                   |
+| **Web UI**                    | Static server + lint (`eslint`/`stylelint`/`htmlhint`) + browser walkthrough | Full Create $\to$ Verify $\to$ Sign $\to$ Verify flow works offline                                        |
 
 ---
 
