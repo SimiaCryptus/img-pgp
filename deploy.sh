@@ -11,7 +11,9 @@
 #   DISTRIBUTION_ID  (default: auto-detected from terraform output or CloudFront alias)
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+export AWS_PAGER=""
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT_DIR"
 
 BUCKET="${S3_BUCKET:-${BUCKET:-img-pgp.cognotik.com}}"
 DISTRIBUTION_ID="${CLOUDFRONT_DISTRIBUTION_ID:-${DISTRIBUTION_ID:-}}"
@@ -19,6 +21,7 @@ RUN_INFRA=0
 
 for arg in "$@"; do
   case "$arg" in
+    --no-recurse) ;; # leaf repo; accepted for uniform invocation
     --infra) RUN_INFRA=1 ;;
     -h|--help) sed -n '2,/^set -/{/^set -/!p;}' "$0"; exit 0 ;;
     *) echo "Unknown argument: $arg" >&2; exit 2 ;;
@@ -127,6 +130,7 @@ invalidate() {
 
 main() {
   preflight
+  ./fixup.sh --no-recurse
   build_wasm
   check
 
