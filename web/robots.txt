@@ -1,0 +1,3 @@
+# robots.txt for Visual Key Protocol / img-pgp (https://img-pgp.cognotik.com)
+User-agent: *
+Allow: /
