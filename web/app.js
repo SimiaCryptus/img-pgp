@@ -185,13 +185,55 @@ function setupAboutModal() {
 }
 
 function setupTabs() {
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
+  const tabs = Array.from(document.querySelectorAll('.tab-btn[role="tab"]'));
+  const panels = Array.from(document.querySelectorAll('.tab-panel[role="tabpanel"]'));
+  if (tabs.length === 0) return;
+
+  function activateTab(targetBtn, { moveFocus = false } = {}) {
+    const targetPanelId = targetBtn.getAttribute('aria-controls') || `tab-${targetBtn.dataset.tab}`;
+
+    for (const btn of tabs) {
+      const isSelected = btn === targetBtn;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
+      btn.tabIndex = isSelected ? 0 : -1;
+    }
+
+    for (const panel of panels) {
+      const isActive = panel.id === targetPanelId;
+      panel.classList.toggle('active', isActive);
+      panel.hidden = !isActive;
+    }
+
+    if (moveFocus) {
+      targetBtn.focus();
+      targetBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    log.debug('Switched tab', { tab: targetBtn.dataset.tab });
+  }
+
+  tabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-      btn.classList.add('active');
-      $(`tab-${btn.dataset.tab}`).classList.add('active');
-      log.debug('Switched tab', { tab: btn.dataset.tab });
+      activateTab(btn);
+    });
+
+    btn.addEventListener('keydown', (e) => {
+      let nextIndex = null;
+      if (e.key === 'ArrowRight') {
+        nextIndex = (idx + 1) % tabs.length;
+      } else if (e.key === 'ArrowLeft') {
+        nextIndex = (idx - 1 + tabs.length) % tabs.length;
+      } else if (e.key === 'Home') {
+        nextIndex = 0;
+      } else if (e.key === 'End') {
+        nextIndex = tabs.length - 1;
+      }
+
+      if (nextIndex !== null) {
+        e.preventDefault();
+        activateTab(tabs[nextIndex], { moveFocus: true });
+      }
     });
   });
 }

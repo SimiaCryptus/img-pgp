@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0d14" />
     <meta
       name="description"
@@ -116,16 +116,65 @@
       </div>
     </header>
 
-    <nav class="tabs" aria-label="Workspace tabs">
-      <button type="button" class="tab-btn active" data-tab="keygen">1. Create Identity</button>
-      <button type="button" class="tab-btn" data-tab="verify">2. Verify &amp; Inspect</button>
-      <button type="button" class="tab-btn" data-tab="sign">3. Sign &amp; Verify</button>
-      <button type="button" class="tab-btn" data-tab="explorer">4. Protocol &amp; Math</button>
-    </nav>
+    <div class="tabs" role="tablist" aria-label="Workspace tabs">
+      <button
+        type="button"
+        id="tab-btn-keygen"
+        class="tab-btn active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="tab-keygen"
+        tabindex="0"
+        data-tab="keygen"
+      >
+        1. Create Identity
+      </button>
+      <button
+        type="button"
+        id="tab-btn-verify"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-verify"
+        tabindex="-1"
+        data-tab="verify"
+      >
+        2. Verify &amp; Inspect
+      </button>
+      <button
+        type="button"
+        id="tab-btn-sign"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-sign"
+        tabindex="-1"
+        data-tab="sign"
+      >
+        3. Sign &amp; Verify
+      </button>
+      <button
+        type="button"
+        id="tab-btn-explorer"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-explorer"
+        tabindex="-1"
+        data-tab="explorer"
+      >
+        4. Protocol &amp; Math
+      </button>
+    </div>
 
-    <main class="main-container">
+    <main class="main-container" aria-label="Workspace">
       <!-- TAB 1: CREATE IDENTITY -->
-      <section id="tab-keygen" class="tab-panel active">
+      <section
+        id="tab-keygen"
+        class="tab-panel active"
+        role="tabpanel"
+        aria-labelledby="tab-btn-keygen"
+      >
         <div class="grid-2">
           <div class="card">
             <h2>Source 512&times;512 Image</h2>
@@ -208,7 +257,13 @@
       </section>
 
       <!-- TAB 2: VERIFY & INSPECT -->
-      <section id="tab-verify" class="tab-panel">
+      <section
+        id="tab-verify"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-verify"
+        hidden
+      >
         <div class="grid-2">
           <div class="card">
             <h2>Input Certificate or Bundle</h2>
@@ -259,7 +314,13 @@
       </section>
 
       <!-- TAB 3: SIGN & VERIFY MESSAGES -->
-      <section id="tab-sign" class="tab-panel">
+      <section
+        id="tab-sign"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-sign"
+        hidden
+      >
         <div class="grid-2">
           <div class="card">
             <h2>Sign Message</h2>
@@ -345,7 +406,13 @@
       </section>
 
       <!-- TAB 4: PROTOCOL & MATH EXPLORER -->
-      <section id="tab-explorer" class="tab-panel">
+      <section
+        id="tab-explorer"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-explorer"
+        hidden
+      >
         <div class="card">
           <h2>Avalanche &amp; Taproot-Style Key Binding Demo</h2>
           <p class="muted">
