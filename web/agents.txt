@@ -1,0 +1,27 @@
+# Visual Key Protocol (img-pgp) — Agent Guide
+
+> Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images using Taproot-style key-committed tweaks, with GnuPG interoperability, C-ABI library, CLI, and offline WASM Studio.
+
+## Agent Onboarding
+
+- [Onboarding Guide (Humans & AI Agents, Markdown)](https://img-pgp.cognotik.com/onboarding.md): Cryptographic construction, repository layout, CLI workflows, GnuPG interoperability, and verification steps.
+
+## Agent Entry Points
+
+- [Visual Key Protocol Studio](https://img-pgp.cognotik.com/): Offline WebAssembly studio for generating, inspecting, signing, and verifying image-bound OpenPGP keys.
+- [Embeddable Verification Widget](https://img-pgp.cognotik.com/embed.html): Standalone embed view for verifying Visual Key Protocol identities.
+
+## Documentation
+
+- [CLI Reference](https://img-pgp.cognotik.com/docs/cli.md): `img-pgp` command-line subcommands, flags, and GnuPG integration.
+- [Format Specification](https://img-pgp.cognotik.com/docs/format.md): VKP v1.0 key-committed tweak, OpenPGP v4 packet encoding, and PNG binding format.
+- [Data Model](https://img-pgp.cognotik.com/docs/model.md): Key lifecycle, verification invariants, and cryptographic primitives.
+- [Embedding Guide](https://img-pgp.cognotik.com/docs/embedding.md): Integrating the WASM runtime and embeddable verification widget.
+- [Architecture](https://img-pgp.cognotik.com/docs/architecture.md): Rust core, C-ABI library, CLI, and WASM studio architecture.
+- [Security Model](https://img-pgp.cognotik.com/docs/security.md): Threat model, constant-time operations, and verification guarantees.
+
+## Related
+
+- [llms.txt](https://img-pgp.cognotik.com/llms.txt): Site discovery index for LLMs.
+- [Tool Overview](https://tools.cognotik.com/img-pgp/): Standalone overview on Cognotik Tools.
+- [Source Repository](https://github.com/Simiacryptus/img-pgp): Open-source repository for Visual Key Protocol (img-pgp).

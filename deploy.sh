@@ -100,12 +100,28 @@ deploy_assets() {
     --content-type "application/wasm" \
     --cache-control "no-cache"
 
-  # Sync remaining static site assets (excluding build script and already-uploaded wasm)
+  # Sync remaining static site assets (excluding build script, wasm, and docs synced below)
   aws s3 sync web/ "s3://${BUCKET}/" \
     --delete \
     --exclude "build-wasm.sh" \
     --exclude "vkp.wasm" \
+    --exclude "onboarding.md" \
+    --exclude "docs/*" \
     --cache-control "no-cache"
+
+  if [[ -f docs/onboarding.md ]]; then
+    aws s3 cp docs/onboarding.md "s3://${BUCKET}/onboarding.md" \
+      --content-type "text/markdown; charset=utf-8" \
+      --cache-control "no-cache"
+  fi
+
+  if [[ -d docs ]]; then
+    aws s3 sync docs/ "s3://${BUCKET}/docs/" \
+      --exclude "*" \
+      --include "*.md" \
+      --content-type "text/markdown; charset=utf-8" \
+      --cache-control "no-cache"
+  fi
 
   if [[ -f logo.svg ]]; then
     aws s3 cp logo.svg "s3://${BUCKET}/logo.svg" \

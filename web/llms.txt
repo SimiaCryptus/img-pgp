@@ -1,0 +1,14 @@
+# Visual Key Protocol (img-pgp)
+
+> Bind OpenPGP-compatible NIST P-256 cryptographic identities to immutable 512x512 PNG images using Taproot-style key-committed tweaks, with GnuPG interoperability, C-ABI library, CLI, and offline WASM Studio.
+
+## Main Pages
+
+- [Visual Key Protocol Studio](https://img-pgp.cognotik.com/): Offline WebAssembly studio for generating, inspecting, signing, and verifying image-bound OpenPGP keys.
+- [Embeddable Verification Widget](https://img-pgp.cognotik.com/embed.html): Standalone embed view for verifying Visual Key Protocol identities.
+- [Tool Overview](https://tools.cognotik.com/img-pgp/): Standalone overview on Cognotik Tools.
+
+## Related
+
+- [Cognotik Tools Hub](https://tools.cognotik.com/): Directory of all Cognotik open-source browser tools.
+- [Source Repository](https://github.com/Simiacryptus/img-pgp): Open-source repository for Visual Key Protocol (img-pgp).
